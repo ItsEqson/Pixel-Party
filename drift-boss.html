@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drift Boss - Pixel Party Arcade</title>
+  <link rel="stylesheet" href="styles.css?v=shop-1">
+</head>
+<body class="game-page">
+  <div class="game-shell">
+    <div class="topbar">
+      <a class="back-link" href="index.html">&larr; Back to Arcade</a>
+      <button class="action-button" data-restart type="button">Restart Game</button>
+    </div>
+    <section class="drift-start-page visible" data-drift-menu aria-hidden="false">
+      <div class="drift-start-copy">
+        <span class="subtle-label">Garage</span>
+        <h1>Drift Boss</h1>
+        <p>Pick a car, then start the run. The road gets faster, narrower, and curvier as your distance climbs.</p>
+        <div class="car-picker" aria-label="Choose a car">
+          <button class="car-choice selected" data-drift-car="sunbolt" type="button">
+            <span class="car-swatch swatch-sunbolt"></span>
+            <span>Sunbolt</span>
+          </button>
+          <button class="car-choice" data-drift-car="mint" type="button">
+            <span class="car-swatch swatch-mint"></span>
+            <span>Mintline</span>
+          </button>
+          <button class="car-choice" data-drift-car="berry" type="button">
+            <span class="car-swatch swatch-berry"></span>
+            <span>Berry GT</span>
+          </button>
+          <button class="car-choice" data-drift-car="blue" type="button">
+            <span class="car-swatch swatch-blue"></span>
+            <span>Blue Comet</span>
+          </button>
+        </div>
+        <button class="action-button drift-start-button" data-drift-start type="button">Start Run</button>
+      </div>
+      <div class="drift-start-preview" aria-hidden="true">
+        <div class="garage-road">
+          <span class="garage-lane"></span>
+          <span class="garage-car garage-car-one"></span>
+          <span class="garage-car garage-car-two"></span>
+          <span class="garage-car garage-car-three"></span>
+        </div>
+      </div>
+    </section>
+    <div class="game-layout">
+      <section class="game-stage" data-game="drift">
+        <canvas class="game-canvas" aria-label="Drift Boss game"></canvas>
+        <div class="overlay-panel" data-overlay>
+          <div class="overlay-card">
+            <h2 id="overlay-title" data-overlay-title>Game Over</h2>
+            <p id="overlay-text" data-overlay-text></p>
+            <button class="action-button" data-restart type="button">Play Again</button>
+          </div>
+        </div>
+      </section>
+      <aside class="sidebar">
+        <div class="game-intro">
+          <span class="subtle-label">Drift Boss</span>
+          <h1 class="game-title">Stay on the road and keep drifting.</h1>
+          <p>Use left and right to guide the car along the curve. The longer you stay on the road, the higher your score climbs.</p>
+        </div>
+        <div class="hud">
+          <div class="hud-row">
+            <div class="stat"><span>Score</span><strong data-score>0</strong></div>
+            <div class="stat"><span>Best</span><strong data-best>0</strong></div>
+          </div>
+          <div class="stat">
+            <span>Progress</span>
+            <div class="bar"><div class="bar-fill" data-bar-fill></div></div>
+          </div>
+          <div class="pill" data-status>Ready</div>
+        </div>
+        <div class="controls-bar" aria-label="Game controls">
+          <button class="control-key" data-control="left" type="button">Left</button>
+          <button class="control-key" data-control="right" type="button">Right</button>
+          <span class="floating-note" data-hint>Hold left/right to stay on the road.</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <script src="app.js?v=shop-1"></script>
+</body>
+</html>

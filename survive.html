@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zombie Orb Rush - Pixel Party Arcade</title>
+  <link rel="stylesheet" href="styles.css?v=shop-1">
+</head>
+<body class="game-page">
+  <div class="game-shell">
+    <div class="topbar">
+      <a class="back-link" href="index.html">&larr; Back to Arcade</a>
+      <button class="action-button" data-restart type="button">Restart Game</button>
+    </div>
+    <section class="survival-start-page visible" data-survival-menu aria-hidden="false">
+      <div class="survival-start-copy">
+        <span class="subtle-label">Character Select</span>
+        <h1>Zombie Orb Rush</h1>
+        <p>Choose a survivor, move anywhere across the open grid, and fire ammo in the last direction you pressed.</p>
+        <div class="character-picker" aria-label="Choose a survivor">
+          <button class="character-choice selected" data-survival-character="ranger" type="button">
+            <span class="character-swatch survivor-ranger"></span>
+            <strong>Ranger</strong>
+            <span>Starts with split-shot tech and balanced stats.</span>
+          </button>
+          <button class="character-choice" data-survival-character="engineer" type="button">
+            <span class="character-swatch survivor-engineer"></span>
+            <strong>Engineer</strong>
+            <span>Starts with a helper drone and better tech scrap.</span>
+          </button>
+          <button class="character-choice" data-survival-character="guardian" type="button">
+            <span class="character-swatch survivor-guardian"></span>
+            <strong>Guardian</strong>
+            <span>Starts tougher with a force field and shield tech.</span>
+          </button>
+          <button class="character-choice" data-survival-character="runner" type="button">
+            <span class="character-swatch survivor-runner"></span>
+            <strong>Runner</strong>
+            <span>Starts fast with rocket boots for roaming the map.</span>
+          </button>
+        </div>
+        <button class="action-button survival-start-button" data-survival-start type="button">Start Survival</button>
+      </div>
+      <div class="survival-start-preview" aria-hidden="true">
+        <div class="survival-grid-preview"></div>
+        <span class="survival-preview-player"></span>
+        <span class="survival-preview-ring"></span>
+        <span class="survival-preview-orb orb-one"></span>
+        <span class="survival-preview-orb orb-two"></span>
+        <span class="survival-preview-zombie zombie-one"></span>
+        <span class="survival-preview-zombie zombie-two"></span>
+      </div>
+    </section>
+    <div class="game-layout">
+      <section class="game-stage" data-game="survive">
+        <canvas class="game-canvas" aria-label="Zombie survival game"></canvas>
+        <div class="overlay-panel" data-overlay>
+          <div class="overlay-card">
+            <h2 data-overlay-title>Upgrade Time</h2>
+            <p data-overlay-text></p>
+            <div class="upgrade-grid" data-upgrades></div>
+            <button class="action-button overlay-restart" data-restart type="button">Play Again</button>
+          </div>
+        </div>
+      </section>
+      <aside class="sidebar">
+        <div class="game-intro">
+          <span class="subtle-label">Zombie Orb Rush</span>
+          <h1 class="game-title">Survive waves, collect orbs, and build tech.</h1>
+          <p>Move with the arrow keys or WASD. Ammo fires in the last direction you pressed. Fill the XP bar to choose new tech.</p>
+        </div>
+        <div class="hud">
+          <div class="hud-row">
+            <div class="stat"><span>Score</span><strong data-score>0</strong></div>
+            <div class="stat"><span>Best</span><strong data-best>0</strong></div>
+          </div>
+          <div class="stat">
+            <span>XP</span>
+            <div class="bar"><div class="bar-fill" data-bar-fill></div></div>
+          </div>
+          <div class="pill" data-status>Wave 1</div>
+        </div>
+        <div class="controls-bar" aria-label="Game controls">
+          <div class="control-group">
+            <button class="control-key" data-control="up" type="button">W</button>
+            <button class="control-key" data-control="left" type="button">A</button>
+            <button class="control-key" data-control="down" type="button">S</button>
+            <button class="control-key" data-control="right" type="button">D</button>
+          </div>
+          <span class="floating-note" data-hint>Move anywhere. Ammo fires toward the last arrow or WASD direction you pressed.</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <script src="app.js?v=shop-1"></script>
+</body>
+</html>

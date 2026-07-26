@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geometry Dash - Pixel Party Arcade</title>
+  <link rel="stylesheet" href="styles.css?v=shop-1">
+</head>
+<body class="game-page">
+  <div class="game-shell">
+    <div class="topbar">
+      <a class="back-link" href="index.html">&larr; Back to Arcade</a>
+      <button class="action-button" data-restart type="button">Restart Game</button>
+    </div>
+    <section class="dash-start-page visible" data-dash-menu aria-hidden="false">
+      <div class="dash-start-copy">
+        <span class="subtle-label">Level Select</span>
+        <h1>Geometry Dash</h1>
+        <p>Pick an easy warm-up or jump into a faster level. Each level has its own speed, spike spacing, and finish distance.</p>
+        <div class="level-picker" aria-label="Choose a Geometry Dash level">
+          <button class="level-choice selected" data-dash-level="easySteps" type="button">
+            <strong>Easy Steps</strong>
+            <span>Easy - slow speed, big gaps, short finish.</span>
+          </button>
+          <button class="level-choice" data-dash-level="sunsetHop" type="button">
+            <strong>Sunset Hop</strong>
+            <span>Easy - a little faster with a few taller spikes.</span>
+          </button>
+          <button class="level-choice" data-dash-level="spikeAlley" type="button">
+            <strong>Spike Alley</strong>
+            <span>Hard - quicker jumps and some double spikes.</span>
+          </button>
+          <button class="level-choice" data-dash-level="turboRush" type="button">
+            <strong>Turbo Rush</strong>
+            <span>Very hard - fastest track with tight timing.</span>
+          </button>
+        </div>
+        <button class="action-button dash-start-button" data-dash-start type="button">Start Level</button>
+      </div>
+      <div class="dash-start-preview" aria-hidden="true">
+        <div class="dash-preview-floor"></div>
+        <span class="dash-preview-cube"></span>
+        <span class="dash-preview-spike spike-one"></span>
+        <span class="dash-preview-spike spike-two"></span>
+        <span class="dash-preview-spike spike-three"></span>
+      </div>
+    </section>
+    <div class="game-layout">
+      <section class="game-stage" data-game="dash">
+        <canvas class="game-canvas" aria-label="Geometry Dash game"></canvas>
+        <div class="overlay-panel" data-overlay>
+          <div class="overlay-card">
+            <h2 data-overlay-title>Game Over</h2>
+            <p data-overlay-text></p>
+            <button class="action-button" data-restart type="button">Try Again</button>
+          </div>
+        </div>
+      </section>
+      <aside class="sidebar">
+        <div class="game-intro">
+          <span class="subtle-label">Geometry Dash</span>
+          <h1 class="game-title">Jump over spikes in one quick move.</h1>
+          <p>Press space, Enter, or tap the jump button to hop over the spikes. The pace gets faster as your run grows.</p>
+        </div>
+        <div class="hud">
+          <div class="hud-row">
+            <div class="stat"><span>Score</span><strong data-score>0</strong></div>
+            <div class="stat"><span>Best</span><strong data-best>0</strong></div>
+          </div>
+          <div class="stat">
+            <span>Progress</span>
+            <div class="bar"><div class="bar-fill" data-bar-fill></div></div>
+          </div>
+          <div class="pill" data-status>Ready</div>
+        </div>
+        <div class="controls-bar" aria-label="Game controls">
+          <button class="action-button" data-control="jump" type="button">Jump</button>
+          <span class="floating-note" data-hint>Tap or press space to jump over spikes.</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <script src="app.js?v=shop-1"></script>
+</body>
+</html>

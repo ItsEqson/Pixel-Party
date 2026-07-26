@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Party Arcade</title>
+  <link rel="stylesheet" href="styles.css?v=shop-1">
+</head>
+<body class="lobby-page">
+  <div class="site-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Fast, free, no sign-in</p>
+        <h1>Pixel Party Arcade</h1>
+        <p class="hero-text">
+          Jump into simple arcade games right away. No email, no install, just tap a game and play.
+        </p>
+        <div class="hero-badges" aria-label="Arcade features">
+          <span>Instant play</span>
+          <span>Kid-friendly</span>
+          <span>One website</span>
+        </div>
+      </div>
+      <div class="hero-panel" aria-hidden="true">
+        <div class="cabinet">
+          <div class="cabinet-screen">
+            <div class="screen-glow"></div>
+            <div class="screen-dots"></div>
+            <div class="screen-label">Choose a game to play</div>
+          </div>
+          <div class="cabinet-base"></div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section-head">
+        <h2>Pick a game</h2>
+        <p>Hover any card to see a tiny live preview. Click the icon to play.</p>
+      </section>
+
+      <section class="game-grid" aria-label="Game selection">
+        <a class="game-card" href="drift-boss.html?v=shop-1" data-game-card="drift">
+          <div class="card-media">
+            <canvas class="preview-canvas" width="360" height="220" aria-hidden="true"></canvas>
+            <div class="card-art drift-art"></div>
+          </div>
+          <div class="card-copy">
+            <span class="card-tag">Speed + Balance</span>
+            <h3>Drift Boss</h3>
+            <p>Tap to drift, stay on the road, and chase the longest run.</p>
+          </div>
+        </a>
+
+        <a class="game-card" href="geometry-dash.html?v=shop-1" data-game-card="dash">
+          <div class="card-media">
+            <canvas class="preview-canvas" width="360" height="220" aria-hidden="true"></canvas>
+            <div class="card-art dash-art"></div>
+          </div>
+          <div class="card-copy">
+            <span class="card-tag">Jump Timing</span>
+            <h3>Geometry Dash</h3>
+            <p>One-button jumps, sharp beats, and bright obstacles.</p>
+          </div>
+        </a>
+
+        <a class="game-card" href="survive.html?v=shop-1" data-game-card="survive">
+          <div class="card-media">
+            <canvas class="preview-canvas" width="360" height="220" aria-hidden="true"></canvas>
+            <div class="card-art survive-art"></div>
+          </div>
+          <div class="card-copy">
+            <span class="card-tag">Wave Survival</span>
+            <h3>Zombie Orb Rush</h3>
+            <p>Fight zombies, grab orbs, and choose upgrades to survive longer.</p>
+          </div>
+        </a>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js?v=shop-1"></script>
+</body>
+</html>
