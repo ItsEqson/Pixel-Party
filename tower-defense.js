@@ -1,169 +1,79 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "pixel-party-garrison-v1";
-  const LOGICAL_WIDTH = 1000;
-  const LOGICAL_HEIGHT = 620;
+  const STORAGE_KEY = "pixel-party-garrison-v2";
+  const LEGACY_KEY = "pixel-party-garrison-v1";
+  const WIDTH = 1000;
+  const HEIGHT = 620;
+  const MAX_LOADOUT = 8;
+  const MAX_LEVEL = 5;
 
   const TOWERS = {
-    farm: {
-      name: "Farm",
-      symbol: "F",
-      rarity: "Common",
-      color: "#f2bf62",
-      cost: 300,
-      range: 0,
-      damage: 0,
-      fireRate: 0,
-      income: 115,
-      role: "Economy",
-      description: "Pays cash after every cleared wave."
-    },
-    shotgunner: {
-      name: "Shotgunner",
-      symbol: "S",
-      rarity: "Common",
-      color: "#ff9b70",
-      cost: 250,
-      range: 128,
-      damage: 22,
-      fireRate: 1.25,
-      role: "Close-range spread",
-      description: "Blasts up to three enemies at close range."
-    },
-    minigunner: {
-      name: "Minigunner",
-      symbol: "M",
-      rarity: "Rare",
-      color: "#70baf0",
-      cost: 410,
-      range: 174,
-      damage: 10,
-      fireRate: 0.18,
-      role: "Rapid damage",
-      description: "Sustained fire shreds a steady stream of targets."
-    },
-    sniper: {
-      name: "Sniper",
-      symbol: "N",
-      rarity: "Epic",
-      color: "#b69cff",
-      cost: 540,
-      range: 325,
-      damage: 96,
-      fireRate: 2.3,
-      role: "Extreme range",
-      description: "Devastating single-target damage from across the map."
-    },
-    military: {
-      name: "Military Base",
-      symbol: "B",
-      rarity: "Epic",
-      color: "#82e6c2",
-      cost: 650,
-      range: 0,
-      damage: 78,
-      fireRate: 6.4,
-      role: "Vehicle spawner",
-      description: "Deploys armored cars that drive against the enemy convoy."
-    },
-    cryo: {
-      name: "Cryo Tech",
-      symbol: "C",
-      rarity: "Rare",
-      color: "#8ee9ff",
-      cost: 460,
-      range: 165,
-      damage: 11,
-      fireRate: 0.85,
-      role: "Crowd control",
-      description: "Freezes targets, slowing whole groups in place."
-    },
-    artillery: {
-      name: "Artillery",
-      symbol: "A",
-      rarity: "Epic",
-      color: "#ff7f6e",
-      cost: 610,
-      range: 235,
-      damage: 58,
-      fireRate: 2.65,
-      role: "Area damage",
-      description: "Lobs shells that damage enemies in a wide blast."
-    }
+    scout: { name: "Scout", symbol: "S", rarity: "Common", source: "gacha", color: "#f2bf62", cost: 180, range: 145, damage: 15, fireRate: 0.72, role: "Starter rifle", description: "Reliable early defense. Unlocks hidden detection at level 4.", hiddenLevel: 4 },
+    shotgunner: { name: "Shotgunner", symbol: "G", rarity: "Common", source: "gacha", color: "#ff9b70", cost: 250, range: 125, damage: 20, fireRate: 1.12, role: "Close spread", description: "Blasts three nearby targets. Unlocks flying detection at level 5.", flyingLevel: 5, multi: 3 },
+    farm: { name: "Pixel Farm", symbol: "F", rarity: "Common", source: "gacha", color: "#f6d877", cost: 300, range: 0, damage: 0, fireRate: 0, income: 105, role: "Economy", description: "Generates battle cash after every cleared wave." },
+    minigunner: { name: "Minigunner", symbol: "M", rarity: "Rare", source: "gacha", color: "#70baf0", cost: 440, range: 174, damage: 9, fireRate: 0.18, role: "Rapid damage", description: "High fire rate. Gains flying detection at level 3 and hidden at level 5.", flyingLevel: 3, hiddenLevel: 5 },
+    cryo: { name: "Cryo Tech", symbol: "C", rarity: "Rare", source: "gacha", color: "#8ee9ff", cost: 460, range: 165, damage: 11, fireRate: 0.84, role: "Slow control", description: "Slows clustered enemies and detects flying units at level 4.", flyingLevel: 4, slow: true },
+    pyro: { name: "Pyromancer", symbol: "P", rarity: "Rare", source: "gacha", color: "#ff805f", cost: 500, range: 150, damage: 24, fireRate: 0.58, role: "Burn damage", description: "Rapid flames strike groups. Hidden detection unlocks at level 3.", hiddenLevel: 3, splash: 48 },
+    artillery: { name: "Artillery", symbol: "A", rarity: "Epic", source: "gacha", color: "#ff6f68", cost: 650, range: 240, damage: 64, fireRate: 2.6, role: "Area damage", description: "Heavy shells splash groups and gain flying detection at level 5.", flyingLevel: 5, splash: 74 },
+    sniper: { name: "Sniper", symbol: "N", rarity: "Epic", source: "gacha", color: "#b69cff", cost: 570, range: 330, damage: 108, fireRate: 2.25, role: "Extreme range", description: "Massive single-target damage. Hidden detection unlocks at level 2.", hiddenLevel: 2 },
+    tesla: { name: "Tesla Coil", symbol: "T", rarity: "Epic", source: "gacha", color: "#5ce0d5", cost: 720, range: 190, damage: 34, fireRate: 0.72, role: "Chain lightning", description: "Chains through four enemies and detects flying units immediately.", flyingLevel: 1, multi: 4 },
+    ace: { name: "Sky Ace", symbol: "✦", rarity: "Legendary", source: "gacha", color: "#ffd45e", cost: 900, range: 285, damage: 72, fireRate: 0.48, role: "Air supremacy", description: "A rare all-target aircraft with permanent flying detection.", flyingLevel: 1 },
+    railgun: { name: "Railgunner", symbol: "R", rarity: "Legendary", source: "gacha", color: "#f47cff", cost: 1150, range: 355, damage: 225, fireRate: 1.8, role: "Boss breaker", description: "Piercing shots with hidden detection at level 3.", hiddenLevel: 3, pierce: 3 },
+    commander: { name: "Commander", symbol: "★", rarity: "Armory", source: "armory", price: 1250, color: "#82e6c2", cost: 520, range: 175, damage: 0, fireRate: 0, role: "Attack-speed support", description: "Boosts the attack speed of every tower in range. Armory exclusive.", support: "speed" },
+    dj: { name: "DJ Booth", symbol: "♫", rarity: "Armory", source: "armory", price: 1450, color: "#d98cff", cost: 600, range: 185, damage: 0, fireRate: 0, role: "Discount support", description: "Towers placed or upgraded in range cost less. Armory exclusive.", support: "discount" },
+    medic: { name: "Field Medic", symbol: "+", rarity: "Armory", source: "armory", price: 1100, color: "#7cf0a5", cost: 480, range: 185, damage: 0, fireRate: 1.6, role: "Stun recovery", description: "Heals stunned towers in range so they return to battle early. Armory exclusive.", support: "medic" },
+    sentry: { name: "Sentry Drone", symbol: "D", rarity: "Armory", source: "armory", price: 1650, color: "#79d8ff", cost: 760, range: 220, damage: 42, fireRate: 0.45, role: "Detection specialist", description: "Detects flying and hidden enemies from level 1. Armory exclusive.", flyingLevel: 1, hiddenLevel: 1 }
   };
 
   const MAPS = {
-    meadow: {
-      name: "Emerald Loop",
-      colors: ["#244f3e", "#1b4237", "#6b7471", "#a1aaa0"],
-      path: [
-        [-35, 92], [170, 92], [170, 290], [398, 290],
-        [398, 120], [646, 120], [646, 465], [1035, 465]
-      ]
-    },
-    desert: {
-      name: "Dustline Pass",
-      colors: ["#79543d", "#694633", "#686560", "#c2a278"],
-      path: [
-        [-35, 500], [145, 500], [145, 335], [370, 335],
-        [370, 505], [605, 505], [605, 190], [825, 190], [825, 70], [1035, 70]
-      ]
-    },
-    frost: {
-      name: "Frostbyte Ridge",
-      colors: ["#315b6a", "#274d5e", "#687781", "#b3d5da"],
-      path: [
-        [-35, 120], [220, 120], [220, 480], [470, 480],
-        [470, 210], [735, 210], [735, 420], [1035, 420]
-      ]
-    }
+    meadow: { name: "Emerald Loop", colors: ["#244f3e", "#1b4237", "#6b7471", "#a1aaa0"], path: [[-35, 92], [170, 92], [170, 290], [398, 290], [398, 120], [646, 120], [646, 465], [1035, 465]] },
+    desert: { name: "Dustline Pass", colors: ["#79543d", "#694633", "#686560", "#c2a278"], path: [[-35, 500], [145, 500], [145, 335], [370, 335], [370, 505], [605, 505], [605, 190], [825, 190], [825, 70], [1035, 70]] },
+    frost: { name: "Frostbyte Ridge", colors: ["#315b6a", "#274d5e", "#687781", "#b3d5da"], path: [[-35, 120], [220, 120], [220, 480], [470, 480], [470, 210], [735, 210], [735, 420], [1035, 420]] },
+    neon: { name: "Neon Divide", colors: ["#30294f", "#24203d", "#635d75", "#da73ff"], path: [[-35, 520], [150, 520], [150, 130], [345, 130], [345, 420], [540, 420], [540, 100], [730, 100], [730, 360], [1035, 360]] }
   };
 
   const MODES = {
-    easy: {
-      name: "Easy Patrol",
-      cash: 700,
-      health: 20,
-      spawnRate: 0.72,
-      waveBonus: 1,
-      roster: ["rushling", "cluster", "bloater", "meadowKing"]
-    },
-    hard: {
-      name: "Hard Siege",
-      cash: 800,
-      health: 15,
-      spawnRate: 0.55,
-      waveBonus: 1.35,
-      roster: ["plated", "wraith", "siphon", "commander"]
-    }
+    beginner: { name: "Beginner Drill", tag: "LEARN", waves: 5, cash: 900, health: 30, spawnRate: 0.82, hpScale: 0.72, growth: 0.10, gems: 90, coins: 45, color: "#82e6c2", description: "5 simple waves · normal and fast enemies", roster: ["grunt", "runner"], boss: "trainingTitan" },
+    easy: { name: "Easy Patrol", tag: "EASY", waves: 15, cash: 800, health: 25, spawnRate: 0.70, hpScale: 0.90, growth: 0.12, gems: 190, coins: 110, color: "#8ee9ff", description: "15 waves · flying enemies arrive", roster: ["grunt", "runner", "brute", "drone"], boss: "meadowKing" },
+    medium: { name: "Medium Assault", tag: "MEDIUM", waves: 20, cash: 850, health: 20, spawnRate: 0.61, hpScale: 1.08, growth: 0.14, gems: 300, coins: 190, color: "#f2bf62", description: "20 waves · flying, hidden and disruptors", roster: ["runner", "brute", "drone", "shade", "disruptor"], boss: "ironWarden" },
+    hard: { name: "Hard Siege", tag: "HARD", waves: 25, cash: 900, health: 15, spawnRate: 0.53, hpScale: 1.28, growth: 0.17, gems: 475, coins: 325, color: "#ff8f72", description: "25 waves · armored elite forces", roster: ["runner", "brute", "drone", "shade", "plated", "disruptor"], boss: "siegeCommander" },
+    hardcore: { name: "Hardcore Protocol", tag: "EXTREME", waves: 40, cash: 950, health: 10, spawnRate: 0.44, hpScale: 1.55, growth: 0.20, gems: 900, coins: 700, color: "#ff5277", description: "40 brutal waves · all threats empowered", roster: ["runner", "drone", "shade", "plated", "disruptor", "voidling"], boss: "voidEmperor" }
   };
 
   const ENEMIES = {
-    rushling: { name: "Rushling", hp: 42, speed: 80, reward: 13, color: "#ffcb66", size: 14 },
-    cluster: { name: "Cluster", hp: 70, speed: 55, reward: 17, color: "#ff8f72", size: 17 },
-    bloater: { name: "Bloater", hp: 185, speed: 31, reward: 32, color: "#9bcf78", size: 22 },
-    meadowKing: { name: "Meadow King", hp: 860, speed: 25, reward: 170, color: "#f5d171", size: 31, boss: true },
-    plated: { name: "Plated", hp: 145, speed: 42, reward: 29, color: "#8ca2ad", size: 20, armor: 0.28 },
-    wraith: { name: "Wraith", hp: 92, speed: 88, reward: 30, color: "#b69cff", size: 16, ghost: true },
-    siphon: { name: "Siphon", hp: 250, speed: 39, reward: 45, color: "#e06a8b", size: 22, shield: 90 },
-    commander: { name: "Siege Commander", hp: 1450, speed: 24, reward: 260, color: "#ff665f", size: 33, boss: true, armor: 0.18, shield: 240 }
+    grunt: { name: "Grunt", hp: 46, speed: 58, reward: 11, color: "#ffcb66", size: 14 },
+    runner: { name: "Rushling", hp: 34, speed: 112, reward: 12, color: "#ff9f55", size: 12, fast: true },
+    brute: { name: "Bloater", hp: 155, speed: 36, reward: 28, color: "#9bcf78", size: 22 },
+    drone: { name: "Sky Drone", hp: 92, speed: 72, reward: 25, color: "#79d8ff", size: 16, flying: true },
+    shade: { name: "Shade", hp: 108, speed: 74, reward: 31, color: "#b69cff", size: 16, hidden: true },
+    plated: { name: "Plated", hp: 260, speed: 43, reward: 48, color: "#9baab1", size: 21, armor: 0.24 },
+    disruptor: { name: "Disruptor", hp: 195, speed: 51, reward: 46, color: "#e06a8b", size: 19, stuns: true },
+    voidling: { name: "Voidling", hp: 330, speed: 68, reward: 65, color: "#7b67e8", size: 20, hidden: true, flying: true, armor: 0.12 },
+    trainingTitan: { name: "Training Titan", hp: 1500, speed: 25, reward: 250, color: "#f5d171", size: 32, boss: true },
+    meadowKing: { name: "Meadow King", hp: 4200, speed: 25, reward: 520, color: "#a8e36f", size: 34, boss: true, flying: true },
+    ironWarden: { name: "Iron Warden", hp: 8200, speed: 23, reward: 760, color: "#c3ccd2", size: 36, boss: true, armor: 0.18, stuns: true },
+    siegeCommander: { name: "Siege Commander", hp: 14500, speed: 22, reward: 1100, color: "#ff665f", size: 38, boss: true, hidden: true, armor: 0.2, stuns: true },
+    voidEmperor: { name: "Void Emperor", hp: 36000, speed: 25, reward: 2200, color: "#b662ff", size: 43, boss: true, flying: true, hidden: true, armor: 0.22, stuns: true }
   };
 
   const QUESTS = [
-    { id: "waves", icon: "W", title: "Hold the line", description: "Clear 3 waves in any operation.", goal: 3, reward: 150 },
-    { id: "summons", icon: "R", title: "Requisition order", description: "Requisition 2 towers from the summon banner.", goal: 2, reward: 120 },
-    { id: "upgrades", icon: "U", title: "Field engineering", description: "Upgrade placed towers 3 times.", goal: 3, reward: 130 }
+    { id: "waves", icon: "W", title: "Hold the line", description: "Clear 5 waves in any operation.", goal: 5, reward: 150 },
+    { id: "summons", icon: "R", title: "Requisition order", description: "Roll the gacha 2 times.", goal: 2, reward: 120 },
+    { id: "upgrades", icon: "U", title: "Field engineering", description: "Upgrade towers 5 times in battle.", goal: 5, reward: 160 }
   ];
 
   const DEFAULT_PROFILE = {
-    gems: 600,
-    owned: { farm: 1, shotgunner: 1 },
+    gems: 700,
+    coins: 0,
+    owned: { scout: 1, shotgunner: 1 },
+    loadout: ["scout", "shotgunner"],
     selectedMap: "meadow",
-    selectedMode: "easy",
+    selectedMode: "beginner",
     quests: { waves: 0, summons: 0, upgrades: 0 },
     claimedQuests: {},
-    daily: { lastClaim: "", streak: 0 }
+    daily: { lastClaim: "", streak: 0 },
+    victories: {}
   };
 
   const profile = loadProfile();
@@ -175,122 +85,114 @@
   const trayEl = document.querySelector("[data-tower-tray]");
   const revealModal = document.querySelector("[data-reveal-modal]");
   const toastEl = document.querySelector("[data-toast]");
+  let activePanel = "home";
+  let inventoryFilter = "all";
   let toastTimer = 0;
-  let activePanel = "battle";
 
   const run = {
-    active: false,
-    ended: false,
-    mapId: profile.selectedMap,
-    modeId: profile.selectedMode,
-    cash: 0,
-    health: 0,
-    wave: 0,
-    waveActive: false,
-    spawning: [],
-    spawnClock: 0,
-    towers: [],
-    enemies: [],
-    projectiles: [],
-    cars: [],
-    selectedType: "",
-    selectedTowerId: 0,
-    pointer: { x: 0, y: 0, inside: false },
-    speed: 1,
-    nextId: 1,
-    path: [],
-    pathLength: 0
+    active: false, ended: false, mapId: "meadow", modeId: "beginner",
+    cash: 0, health: 0, wave: 0, waveActive: false, spawning: [], spawnClock: 0,
+    towers: [], enemies: [], projectiles: [], selectedType: "", selectedTowerId: 0,
+    pointer: { x: 0, y: 0, inside: false }, speed: 1, nextId: 1, path: [], pathLength: 0
   };
 
-  bindNavigation();
-  bindSetup();
-  bindBattleControls();
-  bindMetaControls();
-  renderAllMeta();
-  updateSetupSelection();
+  bindUI();
+  renderMeta();
+  updateSetup();
   requestAnimationFrame(frame);
 
   function loadProfile() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      return {
-        ...DEFAULT_PROFILE,
-        ...parsed,
-        owned: { ...DEFAULT_PROFILE.owned, ...(parsed.owned || {}) },
-        quests: { ...DEFAULT_PROFILE.quests, ...(parsed.quests || {}) },
-        claimedQuests: { ...(parsed.claimedQuests || {}) },
-        daily: { ...DEFAULT_PROFILE.daily, ...(parsed.daily || {}) }
-      };
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) return normalizeProfile(saved);
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || "null");
+      if (legacy) {
+        return normalizeProfile({
+          ...legacy,
+          coins: 0,
+          owned: { scout: 1, shotgunner: 1, ...(legacy.owned || {}) },
+          loadout: Object.keys(legacy.owned || {}).filter((id) => TOWERS[id]).slice(0, MAX_LOADOUT)
+        });
+      }
     } catch (error) {
-      return JSON.parse(JSON.stringify(DEFAULT_PROFILE));
+      // Start with a fresh local profile if storage is unavailable or malformed.
     }
+    return normalizeProfile(DEFAULT_PROFILE);
+  }
+
+  function normalizeProfile(value) {
+    const owned = { ...DEFAULT_PROFILE.owned };
+    Object.entries(value.owned || {}).forEach(([id, count]) => {
+      if (TOWERS[id] && count > 0) owned[id] = 1;
+    });
+    const loadout = [...new Set(value.loadout || DEFAULT_PROFILE.loadout)]
+      .filter((id) => owned[id] && TOWERS[id])
+      .slice(0, MAX_LOADOUT);
+    return {
+      ...DEFAULT_PROFILE,
+      ...value,
+      gems: Math.max(0, Number(value.gems ?? DEFAULT_PROFILE.gems)),
+      coins: Math.max(0, Number(value.coins ?? 0)),
+      owned,
+      loadout: loadout.length ? loadout : [...DEFAULT_PROFILE.loadout],
+      quests: { ...DEFAULT_PROFILE.quests, ...(value.quests || {}) },
+      claimedQuests: { ...(value.claimedQuests || {}) },
+      daily: { ...DEFAULT_PROFILE.daily, ...(value.daily || {}) },
+      victories: { ...(value.victories || {}) }
+    };
   }
 
   function saveProfile() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-    } catch (error) {
-      // Gameplay stays available even when storage is disabled.
-    }
-    renderAllMeta();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (error) { /* local-only save can fail */ }
+    renderMeta();
   }
 
-  function bindNavigation() {
-    document.querySelectorAll("[data-panel-target]").forEach((button) => {
-      button.addEventListener("click", () => showPanel(button.dataset.panelTarget));
-    });
-  }
+  function bindUI() {
+    document.querySelectorAll("[data-panel-target]").forEach((button) => button.addEventListener("click", () => showPanel(button.dataset.panelTarget)));
+    document.querySelectorAll("[data-go-home]").forEach((button) => button.addEventListener("click", () => showPanel("home")));
+    document.querySelectorAll("[data-open-inventory]").forEach((button) => button.addEventListener("click", () => showPanel("inventory")));
+    document.querySelector("[data-open-battle]").addEventListener("click", () => showPanel("battle"));
 
-  function showPanel(panelName) {
-    activePanel = panelName;
-    document.querySelectorAll("[data-panel-target]").forEach((button) => {
-      button.classList.toggle("active", button.dataset.panelTarget === panelName);
-    });
-    document.querySelectorAll("[data-panel]").forEach((panel) => {
-      panel.classList.toggle("active", panel.dataset.panel === panelName);
-    });
-    if (panelName === "quests") renderQuests();
-    if (panelName === "daily") renderDaily();
-    if (panelName === "summon") renderCollection();
-  }
-
-  function bindSetup() {
     document.querySelector("[data-map-grid]").addEventListener("click", (event) => {
       const card = event.target.closest("[data-map]");
       if (!card) return;
       profile.selectedMap = card.dataset.map;
       saveProfile();
-      updateSetupSelection();
+      updateSetup();
     });
-
-    document.querySelectorAll("[data-mode]").forEach((card) => {
-      card.addEventListener("click", () => {
-        profile.selectedMode = card.dataset.mode;
-        saveProfile();
-        updateSetupSelection();
-      });
+    document.querySelector("[data-mode-grid]").addEventListener("click", (event) => {
+      const card = event.target.closest("[data-mode]");
+      if (!card) return;
+      profile.selectedMode = card.dataset.mode;
+      saveProfile();
+      updateSetup();
     });
-
     document.querySelector("[data-start-game]").addEventListener("click", startGame);
-  }
 
-  function updateSetupSelection() {
-    if (!MAPS[profile.selectedMap]) profile.selectedMap = "meadow";
-    if (!MODES[profile.selectedMode]) profile.selectedMode = "easy";
-    document.querySelectorAll("[data-map]").forEach((card) => {
-      card.classList.toggle("selected", card.dataset.map === profile.selectedMap);
+    document.querySelector("[data-inventory-grid]").addEventListener("click", (event) => {
+      const equip = event.target.closest("[data-equip-tower]");
+      const buy = event.target.closest("[data-buy-tower]");
+      if (equip) toggleLoadout(equip.dataset.equipTower);
+      if (buy) buyArmoryTower(buy.dataset.buyTower);
     });
-    document.querySelectorAll("[data-mode]").forEach((card) => {
-      card.classList.toggle("selected", card.dataset.mode === profile.selectedMode);
+    document.querySelector("[data-loadout-slots]").addEventListener("click", (event) => {
+      const remove = event.target.closest("[data-remove-tower]");
+      if (remove) toggleLoadout(remove.dataset.removeTower);
     });
-    const map = MAPS[profile.selectedMap];
-    const mode = MODES[profile.selectedMode];
-    const deploy = document.querySelector("[data-start-game]");
-    deploy.querySelector("span").textContent = `DEPLOY TO ${map.name.toUpperCase()}`;
-    deploy.querySelector("small").textContent = `${mode.name} · $${mode.cash} starting cash`;
-  }
+    document.querySelectorAll("[data-inventory-filter]").forEach((button) => button.addEventListener("click", () => {
+      inventoryFilter = button.dataset.inventoryFilter;
+      document.querySelectorAll("[data-inventory-filter]").forEach((item) => item.classList.toggle("active", item === button));
+      renderInventory();
+    }));
 
-  function bindBattleControls() {
+    document.querySelector("[data-summon]").addEventListener("click", summonTower);
+    document.querySelector("[data-close-reveal]").addEventListener("click", () => { revealModal.hidden = true; });
+    document.querySelector("[data-quest-grid]").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-claim-quest]");
+      if (button) claimQuest(button.dataset.claimQuest);
+    });
+    document.querySelector("[data-claim-daily]").addEventListener("click", claimDaily);
+
     document.querySelector("[data-start-wave]").addEventListener("click", startWave);
     document.querySelector("[data-speed]").addEventListener("click", () => {
       run.speed = run.speed === 1 ? 2 : run.speed === 2 ? 3 : 1;
@@ -304,165 +206,175 @@
     trayEl.addEventListener("click", (event) => {
       const button = event.target.closest("[data-tower-type]");
       if (!button) return;
-      const type = button.dataset.towerType;
-      if (run.cash < TOWERS[type].cost) {
-        showToast(`You need $${TOWERS[type].cost - run.cash} more for ${TOWERS[type].name}.`);
-        return;
-      }
-      run.selectedType = type;
+      run.selectedType = button.dataset.towerType;
       run.selectedTowerId = 0;
       renderTray();
       renderInspector();
       document.querySelector("[data-cancel-place]").hidden = false;
-      document.querySelector("[data-field-tip]").textContent = `Place ${TOWERS[type].name} on open ground.`;
+      document.querySelector("[data-field-tip]").textContent = `Place ${TOWERS[run.selectedType].name} on open ground. DJ discounts are applied near a booth.`;
     });
-
     inspectorEl.addEventListener("click", (event) => {
-      const upgrade = event.target.closest("[data-upgrade-tower]");
-      const sell = event.target.closest("[data-sell-tower]");
-      if (upgrade) upgradeSelectedTower();
-      if (sell) sellSelectedTower();
+      if (event.target.closest("[data-upgrade-tower]")) upgradeSelectedTower();
+      if (event.target.closest("[data-sell-tower]")) sellSelectedTower();
     });
-
-    canvas.addEventListener("pointermove", (event) => {
-      const point = canvasPoint(event);
-      run.pointer = { ...point, inside: true };
-    });
-    canvas.addEventListener("pointerleave", () => {
-      run.pointer.inside = false;
-    });
+    canvas.addEventListener("pointermove", (event) => { run.pointer = { ...canvasPoint(event), inside: true }; });
+    canvas.addEventListener("pointerleave", () => { run.pointer.inside = false; });
     canvas.addEventListener("pointerdown", handleFieldClick);
-    canvas.addEventListener("contextmenu", (event) => {
-      event.preventDefault();
-      cancelPlacement();
-    });
+    canvas.addEventListener("contextmenu", (event) => { event.preventDefault(); cancelPlacement(); });
     window.addEventListener("keydown", (event) => {
       if (event.key === "Escape") cancelPlacement();
-      if (event.key === " " && activePanel === "battle" && run.active && !run.waveActive) {
-        event.preventDefault();
-        startWave();
-      }
+      if (event.key === " " && activePanel === "battle" && run.active && !run.waveActive) { event.preventDefault(); startWave(); }
     });
   }
 
-  function bindMetaControls() {
-    document.querySelector("[data-summon]").addEventListener("click", summonTower);
-    document.querySelector("[data-close-reveal]").addEventListener("click", () => {
-      revealModal.hidden = true;
-    });
-    document.querySelector("[data-quest-grid]").addEventListener("click", (event) => {
-      const button = event.target.closest("[data-claim-quest]");
-      if (button) claimQuest(button.dataset.claimQuest);
-    });
-    document.querySelector("[data-claim-daily]").addEventListener("click", claimDaily);
+  function showPanel(name) {
+    if (run.active && name !== "battle") return;
+    activePanel = name;
+    document.querySelectorAll("[data-panel-target]").forEach((button) => button.classList.toggle("active", button.dataset.panelTarget === name));
+    document.querySelectorAll("[data-panel]").forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === name));
+    if (name === "inventory") renderInventory();
+    if (name === "summon") renderGacha();
+    if (name === "quests") renderQuests();
+    if (name === "daily") renderDaily();
+    if (name === "battle") updateSetup();
   }
 
-  function renderAllMeta() {
-    document.querySelectorAll("[data-gems]").forEach((el) => {
-      el.textContent = Math.floor(profile.gems).toLocaleString();
-    });
-    renderCollection();
+  function renderMeta() {
+    document.querySelectorAll("[data-gems]").forEach((el) => { el.textContent = Math.floor(profile.gems).toLocaleString(); });
+    document.querySelectorAll("[data-coins]").forEach((el) => { el.textContent = Math.floor(profile.coins).toLocaleString(); });
+    document.querySelectorAll("[data-loadout-count]").forEach((el) => { el.textContent = profile.loadout.length; });
+    document.querySelector("[data-owned-count]").textContent = Object.keys(profile.owned).filter((id) => profile.owned[id]).length;
+    renderInventory();
+    renderGacha();
     renderQuests();
     renderDaily();
     updateNotificationDots();
+    updateSetup();
   }
 
-  function renderCollection() {
-    const grid = document.querySelector("[data-collection-grid]");
-    const ids = Object.keys(TOWERS);
-    const unlocked = ids.filter((id) => (profile.owned[id] || 0) > 0);
-    document.querySelector("[data-collection-count]").textContent = `${unlocked.length} / ${ids.length}`;
-    grid.innerHTML = ids.map((id) => {
+  function renderInventory() {
+    const slots = document.querySelector("[data-loadout-slots]");
+    slots.innerHTML = Array.from({ length: MAX_LOADOUT }, (_, index) => {
+      const id = profile.loadout[index];
+      if (!id) return `<div class="loadout-slot empty"><span>${index + 1}</span><b>EMPTY SLOT</b><small>Select a tower below</small></div>`;
       const tower = TOWERS[id];
-      const copies = profile.owned[id] || 0;
-      const locked = copies < 1;
-      return `
-        <article class="collection-card ${locked ? "locked" : ""}" style="--tower-color:${tower.color}">
-          <span class="collection-symbol" aria-hidden="true">${locked ? "?" : tower.symbol}</span>
-          <small>${locked ? "Unknown signal" : tower.rarity}</small>
-          <h3>${locked ? "Locked Tower" : tower.name}</h3>
-          <p>${locked ? "Requisition this specialist to reveal its role." : tower.description}</p>
-          <span class="mastery">${locked ? "NOT OWNED" : `MASTERY ${copies} · +${Math.max(0, copies - 1) * 3}% POWER`}</span>
-        </article>
-      `;
+      return `<button class="loadout-slot filled" type="button" data-remove-tower="${id}" style="--tower-color:${tower.color}"><span>${tower.symbol}</span><b>${tower.name}</b><small>Click to remove</small></button>`;
     }).join("");
 
-    const summonButton = document.querySelector("[data-summon]");
-    summonButton.disabled = profile.gems < 100;
-    summonButton.title = profile.gems < 100 ? "Complete quests or claim your daily reward for more gems." : "";
+    const ids = Object.keys(TOWERS).filter((id) => {
+      if (inventoryFilter === "owned") return profile.owned[id];
+      if (inventoryFilter === "armory") return TOWERS[id].source === "armory";
+      return true;
+    });
+    document.querySelector("[data-inventory-grid]").innerHTML = ids.map((id) => inventoryCard(id)).join("");
+  }
+
+  function inventoryCard(id) {
+    const tower = TOWERS[id];
+    const owned = Boolean(profile.owned[id]);
+    const equipped = profile.loadout.includes(id);
+    const detection = detectionText(tower, owned ? 5 : 1);
+    let action = "";
+    if (owned) {
+      action = `<button class="collection-action ${equipped ? "equipped" : ""}" type="button" data-equip-tower="${id}">${equipped ? "REMOVE" : profile.loadout.length >= MAX_LOADOUT ? "LOADOUT FULL" : "EQUIP"}</button>`;
+    } else if (tower.source === "armory") {
+      action = `<button class="collection-action buy-action" type="button" data-buy-tower="${id}" ${profile.gems < tower.price ? "disabled" : ""}>BUY ◆ ${tower.price}</button>`;
+    } else {
+      action = `<span class="locked-source">UNLOCK IN GACHA</span>`;
+    }
+    return `<article class="collection-card inventory-card ${owned ? "" : "locked"}" style="--tower-color:${tower.color}">
+      <div class="collection-card-top"><span class="collection-symbol">${owned || tower.source === "armory" ? tower.symbol : "?"}</span><span class="source-tag ${tower.source}">${tower.source === "armory" ? "ARMORY ONLY" : tower.rarity.toUpperCase()}</span></div>
+      <h3>${owned || tower.source === "armory" ? tower.name : "Locked tower"}</h3>
+      <p>${owned || tower.source === "armory" ? tower.description : "Roll the gacha to reveal this specialist."}</p>
+      <div class="detection-row"><span>${detection}</span><span>5 upgrades</span></div>${action}</article>`;
+  }
+
+  function toggleLoadout(id) {
+    if (!profile.owned[id]) return;
+    const index = profile.loadout.indexOf(id);
+    if (index >= 0) {
+      if (profile.loadout.length <= 1) { showToast("Keep at least one tower in your battle loadout."); return; }
+      profile.loadout.splice(index, 1);
+      showToast(`${TOWERS[id].name} removed from the loadout.`);
+    } else {
+      if (profile.loadout.length >= MAX_LOADOUT) { showToast("Your loadout is full. Remove a tower first."); return; }
+      profile.loadout.push(id);
+      showToast(`${TOWERS[id].name} equipped in slot ${profile.loadout.length}.`);
+    }
+    saveProfile();
+  }
+
+  function buyArmoryTower(id) {
+    const tower = TOWERS[id];
+    if (!tower || tower.source !== "armory" || profile.owned[id]) return;
+    if (profile.gems < tower.price) { showToast(`You need ${tower.price - profile.gems} more gems.`); return; }
+    profile.gems -= tower.price;
+    profile.owned[id] = 1;
+    if (profile.loadout.length < MAX_LOADOUT) profile.loadout.push(id);
+    saveProfile();
+    showReveal(id, true, "ARMORY PURCHASE");
+  }
+
+  function renderGacha() {
+    const ids = Object.keys(TOWERS).filter((id) => TOWERS[id].source === "gacha");
+    const owned = ids.filter((id) => profile.owned[id]).length;
+    document.querySelector("[data-gacha-count]").textContent = `${owned} / ${ids.length}`;
+    document.querySelector("[data-gacha-grid]").innerHTML = ids.map((id) => {
+      const tower = TOWERS[id];
+      const unlocked = Boolean(profile.owned[id]);
+      return `<article class="collection-card ${unlocked ? "" : "locked"}" style="--tower-color:${tower.color}">
+        <span class="collection-symbol">${unlocked ? tower.symbol : "?"}</span><small>${tower.rarity}</small>
+        <h3>${unlocked ? tower.name : "Unknown signal"}</h3><p>${unlocked ? tower.description : `${tower.rarity} tower · roll to reveal`}</p>
+        <span class="mastery">${unlocked ? "UNLOCKED" : "NOT OWNED"}</span></article>`;
+    }).join("");
+    const button = document.querySelector("[data-summon]");
+    button.disabled = profile.gems < 100;
   }
 
   function summonTower() {
-    if (profile.gems < 100) {
-      showToast("Not enough gems. Quests and daily drops award more.");
-      return;
-    }
-
+    if (profile.gems < 100) { showToast("You need 100 gems to roll."); return; }
     profile.gems -= 100;
-    const ids = Object.keys(TOWERS);
-    const locked = ids.filter((id) => !(profile.owned[id] > 0));
-    let id;
-    if (locked.length) {
-      id = weightedTowerChoice(locked);
-    } else {
-      id = weightedTowerChoice(ids);
-    }
-
-    const isNew = !(profile.owned[id] > 0);
-    profile.owned[id] = (profile.owned[id] || 0) + 1;
     profile.quests.summons += 1;
+    const id = weightedTowerChoice();
+    const duplicate = Boolean(profile.owned[id]);
+    if (duplicate) profile.gems += 50;
+    else {
+      profile.owned[id] = 1;
+      if (profile.loadout.length < MAX_LOADOUT) profile.loadout.push(id);
+    }
     saveProfile();
+    showReveal(id, !duplicate, duplicate ? "DUPLICATE · +50 GEMS" : "NEW TOWER");
+  }
 
+  function weightedTowerChoice() {
+    const rarityWeights = { Common: 52, Rare: 32, Epic: 13, Legendary: 3 };
+    let rarityRoll = Math.random() * 100;
+    let rarity = "Common";
+    for (const name of ["Common", "Rare", "Epic", "Legendary"]) {
+      rarityRoll -= rarityWeights[name];
+      if (rarityRoll <= 0) { rarity = name; break; }
+    }
+    const pool = Object.keys(TOWERS).filter((id) => TOWERS[id].source === "gacha" && TOWERS[id].rarity === rarity);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function showReveal(id, isNew, label) {
     const tower = TOWERS[id];
     revealModal.style.setProperty("--reveal-color", tower.color);
-    revealModal.querySelector("[data-reveal-rarity]").textContent = `${tower.rarity.toUpperCase()} · ${isNew ? "NEW TOWER" : "MASTERY UP"}`;
+    revealModal.querySelector("[data-reveal-rarity]").textContent = `${tower.rarity.toUpperCase()} · ${label}`;
     revealModal.querySelector("[data-reveal-unit]").textContent = tower.symbol;
     revealModal.querySelector("[data-reveal-name]").textContent = tower.name;
-    revealModal.querySelector("[data-reveal-copy]").textContent = isNew
-      ? tower.description
-      : `${tower.name} mastery is now ${profile.owned[id]}. All damage and income increased by 3%.`;
-    revealModal.querySelector("[data-close-reveal]").textContent = isNew ? "ADD TO LOADOUT" : "CONTINUE";
+    revealModal.querySelector("[data-reveal-copy]").textContent = isNew ? tower.description : `You already own ${tower.name}, so 50 gems were returned.`;
+    revealModal.querySelector("[data-close-reveal]").textContent = isNew ? "VIEW IN INVENTORY" : "CONTINUE";
     revealModal.hidden = false;
   }
 
-  function weightedTowerChoice(pool) {
-    const weights = { Common: 34, Rare: 46, Epic: 20 };
-    const candidates = pool.map((id) => ({ id, weight: weights[TOWERS[id].rarity] }));
-    const total = candidates.reduce((sum, item) => sum + item.weight, 0);
-    let roll = Math.random() * total;
-    for (const item of candidates) {
-      roll -= item.weight;
-      if (roll <= 0) return item.id;
-    }
-    return candidates[candidates.length - 1].id;
-  }
-
   function renderQuests() {
-    const grid = document.querySelector("[data-quest-grid]");
-    grid.innerHTML = QUESTS.map((quest) => {
+    document.querySelector("[data-quest-grid]").innerHTML = QUESTS.map((quest) => {
       const value = Math.min(quest.goal, profile.quests[quest.id] || 0);
       const complete = value >= quest.goal;
       const claimed = Boolean(profile.claimedQuests[quest.id]);
-      const buttonText = claimed ? "CLAIMED" : complete ? "CLAIM" : "IN PROGRESS";
-      return `
-        <article class="quest-card">
-          <div class="quest-top">
-            <span class="quest-icon" aria-hidden="true">${quest.icon}</span>
-            <span class="quest-reward">◆ ${quest.reward}</span>
-          </div>
-          <div>
-            <h2>${quest.title}</h2>
-            <p>${quest.description}</p>
-          </div>
-          <div class="progress-track" aria-label="${value} of ${quest.goal}">
-            <div class="progress-fill" style="width:${(value / quest.goal) * 100}%"></div>
-          </div>
-          <div class="quest-foot">
-            <span>${value} / ${quest.goal}</span>
-            <button class="claim-button" type="button" data-claim-quest="${quest.id}" ${!complete || claimed ? "disabled" : ""}>${buttonText}</button>
-          </div>
-        </article>
-      `;
+      return `<article class="quest-card"><div class="quest-top"><span class="quest-icon">${quest.icon}</span><span class="quest-reward">◆ ${quest.reward}</span></div><div><h2>${quest.title}</h2><p>${quest.description}</p></div><div class="progress-track"><div class="progress-fill" style="width:${value / quest.goal * 100}%"></div></div><div class="quest-foot"><span>${value} / ${quest.goal}</span><button class="claim-button" type="button" data-claim-quest="${quest.id}" ${!complete || claimed ? "disabled" : ""}>${claimed ? "CLAIMED" : complete ? "CLAIM" : "IN PROGRESS"}</button></div></article>`;
     }).join("");
   }
 
@@ -475,55 +387,35 @@
     showToast(`Quest claimed: +${quest.reward} gems.`);
   }
 
-  function localDateString(offsetDays = 0) {
+  function localDateString(offset = 0) {
     const date = new Date();
     date.setHours(12, 0, 0, 0);
-    date.setDate(date.getDate() + offsetDays);
+    date.setDate(date.getDate() + offset);
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   }
 
-  function dailyReady() {
-    return profile.daily.lastClaim !== localDateString();
-  }
-
-  function nextDailyReward() {
-    const streak = profile.daily.lastClaim === localDateString(-1) ? profile.daily.streak + 1 : 1;
-    return 100 + Math.min(7, streak) * 25;
-  }
+  function dailyReady() { return profile.daily.lastClaim !== localDateString(); }
+  function nextStreak() { return profile.daily.lastClaim === localDateString(-1) ? Math.min(7, profile.daily.streak + 1) : 1; }
 
   function renderDaily() {
     const ready = dailyReady();
-    const upcomingStreak = profile.daily.lastClaim === localDateString(-1) ? profile.daily.streak + 1 : 1;
-    const reward = ready ? 100 + Math.min(7, upcomingStreak) * 25 : 100 + Math.min(7, profile.daily.streak) * 25;
+    const streak = ready ? nextStreak() : Math.max(1, profile.daily.streak);
+    const reward = 100 + streak * 25;
     document.querySelector("[data-streak]").textContent = profile.daily.streak;
     document.querySelector("[data-daily-reward]").textContent = `◆ ${reward}`;
     const button = document.querySelector("[data-claim-daily]");
     button.disabled = !ready;
     button.querySelector("span").textContent = ready ? "CLAIM TODAY" : "CLAIMED";
-    document.querySelector("[data-daily-status]").textContent = ready
-      ? "Supply drop ready."
-      : "Today's drop is secured. Come back tomorrow.";
-
-    const track = document.querySelector("[data-week-track]");
-    const current = Math.max(1, Math.min(7, ready ? upcomingStreak : profile.daily.streak));
-    track.innerHTML = Array.from({ length: 7 }, (_, index) => {
+    document.querySelector("[data-daily-status]").textContent = ready ? "Supply drop ready." : "Today's drop is secured. Come back tomorrow.";
+    document.querySelector("[data-week-track]").innerHTML = Array.from({ length: 7 }, (_, index) => {
       const day = index + 1;
-      const value = 100 + day * 25;
-      const claimed = !ready && day <= current;
-      return `
-        <div class="day-card ${day === current ? "current" : ""} ${claimed ? "claimed" : ""}">
-          <span>${claimed ? "✓" : day}</span>
-          <strong>DAY ${day}</strong>
-          <small>◆ ${value}</small>
-        </div>
-      `;
+      return `<div class="day-card ${day === streak ? "current" : ""} ${!ready && day <= streak ? "claimed" : ""}"><span>${!ready && day <= streak ? "✓" : day}</span><strong>DAY ${day}</strong><small>◆ ${100 + day * 25}</small></div>`;
     }).join("");
   }
 
   function claimDaily() {
     if (!dailyReady()) return;
-    const continued = profile.daily.lastClaim === localDateString(-1);
-    profile.daily.streak = continued ? Math.min(7, profile.daily.streak + 1) : 1;
+    profile.daily.streak = nextStreak();
     profile.daily.lastClaim = localDateString();
     const reward = 100 + profile.daily.streak * 25;
     profile.gems += reward;
@@ -532,49 +424,48 @@
   }
 
   function updateNotificationDots() {
-    const questReady = QUESTS.some((quest) =>
-      !profile.claimedQuests[quest.id] && (profile.quests[quest.id] || 0) >= quest.goal
-    );
-    document.querySelector("[data-quest-dot]").hidden = !questReady;
+    document.querySelector("[data-quest-dot]").hidden = !QUESTS.some((quest) => !profile.claimedQuests[quest.id] && (profile.quests[quest.id] || 0) >= quest.goal);
     document.querySelector("[data-daily-dot]").hidden = !dailyReady();
   }
 
+  function updateSetup() {
+    if (!MAPS[profile.selectedMap]) profile.selectedMap = "meadow";
+    if (!MODES[profile.selectedMode]) profile.selectedMode = "beginner";
+    document.querySelectorAll("[data-map]").forEach((card) => card.classList.toggle("selected", card.dataset.map === profile.selectedMap));
+    const modeGrid = document.querySelector("[data-mode-grid]");
+    modeGrid.innerHTML = Object.entries(MODES).map(([id, mode]) => `<button class="mode-card ${profile.selectedMode === id ? "selected" : ""}" type="button" data-mode="${id}" style="--mode-color:${mode.color}"><span class="mode-icon">${mode.waves}</span><span><strong>${mode.name}</strong><small>${mode.description}</small></span><span class="mode-tag">${mode.tag}</span></button>`).join("");
+    const map = MAPS[profile.selectedMap];
+    const mode = MODES[profile.selectedMode];
+    const deploy = document.querySelector("[data-start-game]");
+    deploy.querySelector("span").textContent = `DEPLOY TO ${map.name.toUpperCase()}`;
+    deploy.querySelector("small").textContent = `${mode.name} · ${mode.waves} waves · $${mode.cash} starting cash`;
+    document.querySelector("[data-mode-gems]").textContent = mode.gems;
+    document.querySelector("[data-mode-coins]").textContent = mode.coins;
+    const finalDetections = profile.loadout.map((id) => detectionFor(TOWERS[id], 5));
+    const hasFlying = finalDetections.some((d) => d.flying);
+    const hasHidden = finalDetections.some((d) => d.hidden);
+    document.querySelector("[data-detection-summary]").textContent = `Max-level detection: ${hasFlying ? "Flying ready" : "No flying"} · ${hasHidden ? "Hidden ready" : "No hidden"}`;
+  }
+
   function startGame() {
-    const mapId = profile.selectedMap;
-    const modeId = profile.selectedMode;
-    const map = MAPS[mapId];
-    const mode = MODES[modeId];
-    const pathInfo = buildPath(map.path);
-
+    if (!profile.loadout.length) { showToast("Equip at least one tower before battle."); return; }
+    const map = MAPS[profile.selectedMap];
+    const mode = MODES[profile.selectedMode];
+    const path = buildPath(map.path);
     Object.assign(run, {
-      active: true,
-      ended: false,
-      mapId,
-      modeId,
-      cash: mode.cash,
-      health: mode.health,
-      wave: 0,
-      waveActive: false,
-      spawning: [],
-      spawnClock: 0,
-      towers: [],
-      enemies: [],
-      projectiles: [],
-      cars: [],
-      selectedType: "",
-      selectedTowerId: 0,
-      speed: 1,
-      nextId: 1,
-      path: pathInfo.segments,
-      pathLength: pathInfo.length
+      active: true, ended: false, mapId: profile.selectedMap, modeId: profile.selectedMode,
+      cash: mode.cash, health: mode.health, wave: 0, waveActive: false, spawning: [], spawnClock: 0,
+      towers: [], enemies: [], projectiles: [], selectedType: "", selectedTowerId: 0,
+      pointer: { x: 0, y: 0, inside: false }, speed: 1, nextId: 1, path: path.segments, pathLength: path.length
     });
-
     setupEl.hidden = true;
     battleEl.hidden = false;
     document.querySelector("[data-game-over]").hidden = true;
+    document.querySelector("[data-victory-rewards]").hidden = true;
     document.querySelector("[data-speed]").textContent = "1×";
     document.querySelector("[data-game-map]").textContent = map.name.toUpperCase();
     document.querySelector("[data-game-mode]").textContent = mode.name.toUpperCase();
+    document.querySelector("[data-max-wave]").textContent = mode.waves;
     document.querySelector("[data-field-tip]").textContent = "Choose a tower below, then click open ground to place it.";
     renderTray();
     renderInspector();
@@ -588,22 +479,13 @@
     setupEl.hidden = false;
     battleEl.hidden = true;
     cancelPlacement();
+    showPanel("battle");
   }
 
   function renderTray() {
-    const unlocked = Object.keys(TOWERS).filter((id) => (profile.owned[id] || 0) > 0);
-    trayEl.innerHTML = unlocked.map((id) => {
+    trayEl.innerHTML = profile.loadout.map((id) => {
       const tower = TOWERS[id];
-      const selected = run.selectedType === id;
-      const cannotAfford = run.cash < tower.cost;
-      return `
-        <button class="tower-card ${selected ? "selected" : ""} ${cannotAfford ? "cannot-afford" : ""}"
-          type="button" data-tower-type="${id}" style="--tower-color:${tower.color}" aria-label="Place ${tower.name} for $${tower.cost}">
-          <span class="tower-symbol" aria-hidden="true">${tower.symbol}</span>
-          <strong>${tower.name}</strong>
-          <small>$${tower.cost}</small>
-        </button>
-      `;
+      return `<button class="tower-card ${run.selectedType === id ? "selected" : ""} ${run.cash < tower.cost ? "cannot-afford" : ""}" type="button" data-tower-type="${id}" style="--tower-color:${tower.color}"><span class="tower-symbol">${tower.symbol}</span><strong>${tower.name}</strong><small>$${tower.cost}</small></button>`;
     }).join("");
   }
 
@@ -617,114 +499,83 @@
   function handleFieldClick(event) {
     if (!run.active || run.ended) return;
     const point = canvasPoint(event);
-
     if (run.selectedType) {
-      const type = run.selectedType;
-      const def = TOWERS[type];
-      if (run.cash < def.cost) {
-        showToast(`Not enough cash for ${def.name}.`);
-        cancelPlacement();
-        return;
-      }
-      if (!validPlacement(point.x, point.y)) {
-        showToast("Build on open ground, away from the road and other towers.");
-        return;
-      }
-      run.cash -= def.cost;
-      const tower = {
-        id: run.nextId++,
-        type,
-        x: point.x,
-        y: point.y,
-        level: 1,
-        cooldown: type === "military" ? 2.5 : Math.random() * Math.max(0.1, def.fireRate),
-        spent: def.cost,
-        angle: -Math.PI / 2
-      };
+      if (!validPlacement(point.x, point.y)) { showToast("Build on open ground, away from the road and other towers."); return; }
+      const def = TOWERS[run.selectedType];
+      const cost = placementCost(run.selectedType, point.x, point.y);
+      if (run.cash < cost) { showToast(`You need $${cost - run.cash} more for ${def.name}.`); return; }
+      run.cash -= cost;
+      const tower = { id: run.nextId++, type: run.selectedType, x: point.x, y: point.y, level: 1, cooldown: Math.random() * Math.max(0.2, def.fireRate || 1), spent: cost, angle: -Math.PI / 2, stunnedUntil: 0 };
       run.towers.push(tower);
       run.selectedTowerId = tower.id;
-      if (run.cash < def.cost) cancelPlacement();
       renderTray();
       renderInspector();
       updateBattleHud();
+      showToast(cost < def.cost ? `${def.name} deployed for $${cost} with a DJ discount.` : `${def.name} deployed.`);
       return;
     }
-
     const clicked = [...run.towers].reverse().find((tower) => distance(point, tower) <= 28);
     run.selectedTowerId = clicked ? clicked.id : 0;
     renderInspector();
   }
 
   function validPlacement(x, y) {
-    if (x < 35 || x > LOGICAL_WIDTH - 35 || y < 35 || y > LOGICAL_HEIGHT - 35) return false;
-    if (distanceToPath(x, y) < 62) return false;
-    if (run.towers.some((tower) => distance({ x, y }, tower) < 58)) return false;
-    return true;
+    return x >= 35 && x <= WIDTH - 35 && y >= 35 && y <= HEIGHT - 35 && distanceToPath(x, y) >= 62 && !run.towers.some((tower) => distance({ x, y }, tower) < 58);
+  }
+
+  function placementCost(type, x, y) {
+    const base = TOWERS[type].cost;
+    const dj = run.towers.find((tower) => tower.type === "dj" && distance({ x, y }, tower) <= towerRange(tower));
+    return dj ? Math.floor(base * (1 - discountBoost(dj)) / 10) * 10 : base;
   }
 
   function renderInspector() {
     const tower = run.towers.find((item) => item.id === run.selectedTowerId);
     if (!tower) {
-      inspectorEl.innerHTML = `
-        <div class="empty-inspector">
-          <span class="inspector-crosshair" aria-hidden="true">＋</span>
-          <strong>${run.selectedType ? `Placing ${TOWERS[run.selectedType].name}` : "Select a placed tower"}</strong>
-          <p>${run.selectedType ? "Click open ground on the battlefield." : "Inspect its range, stats, upgrade path, or sell value."}</p>
-        </div>
-      `;
+      inspectorEl.innerHTML = `<div class="empty-inspector"><span class="inspector-crosshair">＋</span><strong>${run.selectedType ? `Placing ${TOWERS[run.selectedType].name}` : "Select a placed tower"}</strong><p>${run.selectedType ? "Click open ground on the battlefield." : "Inspect its range, detections, upgrades, or sell value."}</p></div>`;
       return;
     }
-
     const def = TOWERS[tower.type];
-    const upgradeCost = towerUpgradeCost(tower);
-    const maxed = tower.level >= 4;
-    const mastery = masteryMultiplier(tower.type);
-    const damage = Math.round(def.damage * levelPower(tower.level) * mastery);
-    const range = Math.round(def.range * (1 + (tower.level - 1) * 0.08));
-    const sell = Math.floor(tower.spent * 0.7);
-    const specialStat = tower.type === "farm"
-      ? `<div class="stat-line"><span>Wave income</span><strong>$${farmIncome(tower)}</strong></div>`
-      : tower.type === "military"
-        ? `<div class="stat-line"><span>Car damage</span><strong>${damage}</strong></div>`
-        : `<div class="stat-line"><span>Damage</span><strong>${damage}</strong></div>`;
-
-    inspectorEl.innerHTML = `
-      <div class="tower-inspector" style="--tower-color:${def.color}">
-        <div class="inspector-head">
-          <span class="inspector-symbol" aria-hidden="true">${def.symbol}</span>
-          <div>
-            <h3>${def.name}</h3>
-            <small>LEVEL ${tower.level} · ${def.role.toUpperCase()}</small>
-          </div>
-        </div>
-        <div class="stat-lines">
-          ${specialStat}
-          ${range ? `<div class="stat-line"><span>Range</span><strong>${range}</strong></div>` : ""}
-          ${def.fireRate ? `<div class="stat-line"><span>Attack delay</span><strong>${towerFireRate(tower).toFixed(2)}s</strong></div>` : ""}
-          <div class="stat-line"><span>Mastery bonus</span><strong>+${Math.round((mastery - 1) * 100)}%</strong></div>
-        </div>
-        <div class="inspector-actions">
-          <button class="upgrade-button" type="button" data-upgrade-tower ${maxed || run.cash < upgradeCost ? "disabled" : ""}>
-            <span>${maxed ? "MAX LEVEL" : "UPGRADE"}</span>
-            <strong>${maxed ? "✓" : `$${upgradeCost}`}</strong>
-          </button>
-          <button class="sell-button" type="button" data-sell-tower>
-            <span>SELL TOWER</span><strong>+$${sell}</strong>
-          </button>
-        </div>
+    const upgrade = upgradeCost(tower);
+    const maxed = tower.level >= MAX_LEVEL;
+    const detections = detectionText(def, tower.level);
+    const supportText = def.support === "speed" ? `${Math.round((speedBoost(tower) - 1) * 100)}% speed aura` : def.support === "discount" ? `${Math.round(discountBoost(tower) * 100)}% cost discount` : def.support === "medic" ? "Clears nearby stuns" : "";
+    inspectorEl.innerHTML = `<div class="tower-inspector" style="--tower-color:${def.color}">
+      <div class="inspector-head"><span class="inspector-symbol">${def.symbol}</span><div><h3>${def.name}</h3><small>LEVEL ${tower.level} / ${MAX_LEVEL} · ${def.role.toUpperCase()}</small></div></div>
+      <div class="level-pips">${Array.from({ length: MAX_LEVEL }, (_, i) => `<i class="${i < tower.level ? "on" : ""}"></i>`).join("")}</div>
+      <div class="stat-lines">
+        ${def.damage ? `<div class="stat-line"><span>Damage</span><strong>${Math.round(def.damage * levelPower(tower.level))}</strong></div>` : ""}
+        ${def.range ? `<div class="stat-line"><span>Range</span><strong>${Math.round(towerRange(tower))}</strong></div>` : ""}
+        ${def.fireRate && !def.support ? `<div class="stat-line"><span>Attack delay</span><strong>${towerFireRate(tower).toFixed(2)}s</strong></div>` : ""}
+        ${def.income ? `<div class="stat-line"><span>Wave income</span><strong>$${farmIncome(tower)}</strong></div>` : ""}
+        ${supportText ? `<div class="stat-line"><span>Support</span><strong>${supportText}</strong></div>` : ""}
+        <div class="stat-line"><span>Detection</span><strong>${detections}</strong></div>
+        <div class="stat-line"><span>Status</span><strong class="${performance.now() < tower.stunnedUntil ? "status-stunned" : ""}">${performance.now() < tower.stunnedUntil ? "STUNNED" : "READY"}</strong></div>
       </div>
-    `;
+      <p class="upgrade-preview">${maxed ? "Maximum field upgrade reached." : upgradePreview(def, tower.level + 1)}</p>
+      <div class="inspector-actions"><button class="upgrade-button" type="button" data-upgrade-tower ${maxed || run.cash < upgrade ? "disabled" : ""}><span>${maxed ? "MAX LEVEL" : `UPGRADE TO ${tower.level + 1}`}</span><strong>${maxed ? "✓" : `$${upgrade}`}</strong></button><button class="sell-button" type="button" data-sell-tower><span>SELL TOWER</span><strong>+$${Math.floor(tower.spent * 0.7)}</strong></button></div>
+    </div>`;
   }
 
-  function towerUpgradeCost(tower) {
-    return Math.floor(TOWERS[tower.type].cost * (0.55 + tower.level * 0.25) / 10) * 10;
+  function upgradePreview(def, nextLevel) {
+    const unlocks = [];
+    if (def.flyingLevel === nextLevel) unlocks.push("FLYING DETECTION");
+    if (def.hiddenLevel === nextLevel) unlocks.push("HIDDEN DETECTION");
+    return unlocks.length ? `Next: ${unlocks.join(" + ")} plus a major stat boost.` : "Next: major damage, range, and attack-speed boost.";
+  }
+
+  function upgradeCost(tower) {
+    let value = TOWERS[tower.type].cost * [0, 0.58, 0.85, 1.2, 1.65][tower.level];
+    const dj = run.towers.find((item) => item.type === "dj" && item.id !== tower.id && distance(tower, item) <= towerRange(item));
+    if (dj) value *= 1 - discountBoost(dj);
+    return Math.floor(value / 10) * 10;
   }
 
   function upgradeSelectedTower() {
     const tower = run.towers.find((item) => item.id === run.selectedTowerId);
-    if (!tower || tower.level >= 4) return;
-    const cost = towerUpgradeCost(tower);
-    if (run.cash < cost) return;
+    if (!tower || tower.level >= MAX_LEVEL) return;
+    const cost = upgradeCost(tower);
+    if (run.cash < cost) { showToast(`You need $${cost - run.cash} more.`); return; }
     run.cash -= cost;
     tower.spent += cost;
     tower.level += 1;
@@ -733,7 +584,7 @@
     renderInspector();
     renderTray();
     updateBattleHud();
-    showToast(`${TOWERS[tower.type].name} upgraded to level ${tower.level}.`);
+    showToast(`${TOWERS[tower.type].name} reached level ${tower.level}. ${upgradePreview(TOWERS[tower.type], tower.level)}`);
   }
 
   function sellSelectedTower() {
@@ -752,200 +603,193 @@
 
   function startWave() {
     if (!run.active || run.ended || run.waveActive) return;
+    const mode = MODES[run.modeId];
+    if (run.wave >= mode.waves) return;
     run.wave += 1;
     run.waveActive = true;
     run.spawning = buildWave(run.wave, run.modeId);
     run.spawnClock = 0;
-    document.querySelector("[data-start-wave]").disabled = true;
-    document.querySelector("[data-field-tip]").textContent = "Wave in progress — select towers to upgrade them.";
+    document.querySelector("[data-field-tip]").textContent = run.wave === mode.waves ? "FINAL BOSS WAVE — hold the line!" : "Wave in progress — select towers to upgrade them.";
     updateBattleHud();
     updateWavePreview();
   }
 
   function buildWave(wave, modeId) {
     const mode = MODES[modeId];
-    const count = Math.min(44, (modeId === "easy" ? 5 : 7) + wave * (modeId === "easy" ? 2 : 3));
-    const available = mode.roster.slice(0, wave >= 7 ? 3 : wave >= 3 ? 2 : 1);
+    const progress = wave / mode.waves;
+    const rosterCount = Math.max(1, Math.ceil(progress * mode.roster.length));
+    const available = mode.roster.slice(0, rosterCount);
+    const count = Math.min(54, 4 + Math.ceil(wave * (modeId === "beginner" ? 1.3 : modeId === "hardcore" ? 1.65 : 1.5)));
     const list = [];
     for (let i = 0; i < count; i += 1) {
-      let pick = available[Math.min(available.length - 1, Math.floor(Math.random() * available.length))];
-      if (wave >= 4 && i % 7 === 5) pick = available[available.length - 1];
-      list.push(pick);
+      const weightedIndex = (i * 7 + wave * 3) % (available.length * 2);
+      list.push(available[Math.min(available.length - 1, Math.floor(weightedIndex / 2))]);
     }
-    if (wave % 5 === 0) list.push(mode.roster[3]);
+    if (wave === mode.waves) list.push(mode.boss);
     return list;
   }
 
   function waveSummary(wave, modeId) {
-    const list = buildWave(Math.max(1, wave), modeId);
+    const list = buildWave(Math.min(wave, MODES[modeId].waves), modeId);
     const counts = {};
     list.forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
-    return Object.entries(counts)
-      .map(([id, count]) => `${count} ${ENEMIES[id].name}${count === 1 ? "" : "s"}`)
-      .slice(0, 3)
-      .join(" · ");
+    return Object.entries(counts).slice(-3).map(([id, count]) => `${count} ${ENEMIES[id].name}${count === 1 ? "" : "s"}`).join(" · ");
   }
 
   function updateWavePreview() {
-    const next = run.waveActive ? run.wave : run.wave + 1;
-    document.querySelector("[data-next-wave-title]").textContent = run.waveActive ? `Wave ${run.wave} active` : `Wave ${next}`;
-    document.querySelector("[data-next-wave-copy]").textContent = run.waveActive
-      ? `${run.spawning.length + run.enemies.length} enemies remaining`
-      : waveSummary(next, run.modeId);
+    const mode = MODES[run.modeId];
+    const next = Math.min(mode.waves, run.waveActive ? run.wave : run.wave + 1);
+    document.querySelector("[data-next-wave-title]").textContent = run.waveActive ? `Wave ${run.wave} active` : run.wave === mode.waves ? "Operation complete" : `Wave ${next} of ${mode.waves}`;
+    document.querySelector("[data-next-wave-copy]").textContent = run.waveActive ? `${run.spawning.length + run.enemies.length} enemies remaining` : run.wave === mode.waves ? "The final boss has been defeated." : waveSummary(next, run.modeId);
     const button = document.querySelector("[data-start-wave]");
-    button.disabled = run.waveActive || run.ended;
-    button.textContent = run.waveActive ? "WAVE IN PROGRESS" : run.wave === 0 ? "START WAVE" : "SEND NEXT WAVE";
+    button.disabled = run.waveActive || run.ended || run.wave >= mode.waves;
+    button.textContent = run.waveActive ? "WAVE IN PROGRESS" : next === mode.waves ? "START FINAL WAVE" : run.wave === 0 ? "START WAVE" : "SEND NEXT WAVE";
   }
 
   function spawnEnemy(type) {
     const def = ENEMIES[type];
-    const difficulty = run.modeId === "hard" ? 1.18 : 1;
-    const scale = (1 + (run.wave - 1) * (run.modeId === "hard" ? 0.25 : 0.19)) * difficulty;
+    const mode = MODES[run.modeId];
+    const bossScaling = def.boss ? 1 : 1 + (run.wave - 1) * mode.growth;
+    const scale = mode.hpScale * bossScaling;
     const maxHp = Math.round(def.hp * scale);
     run.enemies.push({
-      id: run.nextId++,
-      type,
-      progress: 0,
-      hp: maxHp,
-      maxHp,
-      speed: def.speed * (1 + Math.min(0.35, run.wave * 0.012)),
-      reward: Math.round(def.reward * (1 + run.wave * 0.07)),
-      shield: Math.round((def.shield || 0) * scale),
-      maxShield: Math.round((def.shield || 0) * scale),
-      slowUntil: 0,
-      slowFactor: 1,
-      wobble: Math.random() * Math.PI * 2
+      id: run.nextId++, type, progress: 0, hp: maxHp, maxHp,
+      speed: def.speed * (1 + Math.min(0.28, run.wave * 0.006)),
+      reward: Math.round(def.reward * (1 + run.wave * 0.035)),
+      slowUntil: 0, slowFactor: 1, wobble: Math.random() * Math.PI * 2,
+      stunClock: def.stuns ? 2.5 + Math.random() * 2 : Infinity
     });
   }
 
   function updateGame(dt) {
     if (!run.active || run.ended || activePanel !== "battle") return;
     const scaled = dt * run.speed;
-
     if (run.waveActive && run.spawning.length) {
       run.spawnClock -= scaled;
       if (run.spawnClock <= 0) {
         spawnEnemy(run.spawning.shift());
-        run.spawnClock = MODES[run.modeId].spawnRate * Math.max(0.48, 1 - run.wave * 0.015);
+        run.spawnClock = MODES[run.modeId].spawnRate * Math.max(0.5, 1 - run.wave * 0.008);
       }
     }
-
     updateEnemies(scaled);
     updateTowers(scaled);
-    updateCars(scaled);
     updateProjectiles(scaled);
-
-    if (run.waveActive && run.spawning.length === 0 && run.enemies.length === 0) {
-      finishWave();
-    }
+    if (run.waveActive && !run.spawning.length && !run.enemies.length) finishWave();
   }
 
   function updateEnemies(dt) {
     const now = performance.now();
     for (let i = run.enemies.length - 1; i >= 0; i -= 1) {
       const enemy = run.enemies[i];
-      const slow = now < enemy.slowUntil ? enemy.slowFactor : 1;
-      enemy.progress += enemy.speed * slow * dt;
+      const def = ENEMIES[enemy.type];
+      enemy.progress += enemy.speed * (now < enemy.slowUntil ? enemy.slowFactor : 1) * dt;
       enemy.wobble += dt * 4;
+      if (def.stuns) {
+        enemy.stunClock -= dt;
+        if (enemy.stunClock <= 0) {
+          stunTower(enemy);
+          enemy.stunClock = def.boss ? 3.2 : 6;
+        }
+      }
       if (enemy.progress >= run.pathLength) {
-        const damage = ENEMIES[enemy.type].boss ? 5 : 1;
-        run.health = Math.max(0, run.health - damage);
+        run.health = Math.max(0, run.health - (def.boss ? 10 : def.size >= 21 ? 2 : 1));
         run.enemies.splice(i, 1);
         updateBattleHud();
-        if (run.health <= 0) {
-          endRun(false);
-          return;
-        }
+        if (run.health <= 0) { endRun(false); return; }
       }
     }
   }
 
+  function stunTower(enemy) {
+    const point = pointAt(enemy.progress);
+    const targets = run.towers.filter((tower) => tower.type !== "medic" && distance(tower, point) <= 190);
+    if (!targets.length) return;
+    const tower = targets[Math.floor(Math.random() * targets.length)];
+    tower.stunnedUntil = performance.now() + (ENEMIES[enemy.type].boss ? 5200 : 3600);
+    run.projectiles.push({ x1: point.x, y1: point.y, x2: tower.x, y2: tower.y, life: 0.35, maxLife: 0.35, color: "#e06a8b", width: 5, blast: false });
+    if (tower.id === run.selectedTowerId) renderInspector();
+  }
+
   function updateTowers(dt) {
+    const now = performance.now();
     run.towers.forEach((tower) => {
       const def = TOWERS[tower.type];
-      if (tower.type === "farm") return;
+      if (now < tower.stunnedUntil) return;
+      if (def.support === "medic") { updateMedic(tower, dt); return; }
+      if (def.support || def.income) return;
       tower.cooldown -= dt;
-
-      if (tower.type === "military") {
-        if (!run.waveActive) return;
-        if (tower.cooldown <= 0) {
-          run.cars.push({
-            id: run.nextId++,
-            progress: run.pathLength - 24,
-            damage: Math.round(def.damage * levelPower(tower.level) * masteryMultiplier(tower.type)),
-            color: def.color
-          });
-          tower.cooldown = towerFireRate(tower);
-        }
-        return;
-      }
-
       if (tower.cooldown > 0) return;
-      const range = def.range * (1 + (tower.level - 1) * 0.08);
-      const targets = run.enemies
-        .map((enemy) => ({ enemy, point: pointAt(enemy.progress) }))
-        .filter((entry) => distance(tower, entry.point) <= range)
+      const detection = detectionFor(def, tower.level);
+      const targets = run.enemies.map((enemy) => ({ enemy, point: pointAt(enemy.progress) }))
+        .filter((entry) => distance(tower, entry.point) <= towerRange(tower) && canDetect(entry.enemy, detection))
         .sort((a, b) => b.enemy.progress - a.enemy.progress);
       if (!targets.length) return;
-
       const primary = targets[0];
       tower.angle = Math.atan2(primary.point.y - tower.y, primary.point.x - tower.x);
-      const damage = def.damage * levelPower(tower.level) * masteryMultiplier(tower.type);
-
-      if (tower.type === "shotgunner") {
-        targets.slice(0, 3).forEach((entry) => {
-          damageEnemy(entry.enemy, damage);
-          addProjectile(tower, entry.point, def.color, 3);
-        });
-      } else if (tower.type === "artillery") {
+      const damage = def.damage * levelPower(tower.level);
+      if (def.splash) {
         run.enemies.forEach((enemy) => {
           const point = pointAt(enemy.progress);
-          if (distance(point, primary.point) <= 72) damageEnemy(enemy, damage);
+          if (canDetect(enemy, detection) && distance(point, primary.point) <= def.splash) damageEnemy(enemy, damage);
         });
-        addProjectile(tower, primary.point, def.color, 8);
-        run.projectiles.push({ x1: primary.point.x, y1: primary.point.y, x2: primary.point.x, y2: primary.point.y, life: 0.32, maxLife: 0.32, color: def.color, width: 70, blast: true });
+        addBlast(primary.point, def.color, def.splash);
       } else {
-        damageEnemy(primary.enemy, damage);
-        if (tower.type === "cryo") {
-          primary.enemy.slowUntil = performance.now() + 1900;
-          primary.enemy.slowFactor = Math.max(0.38, 0.62 - (tower.level - 1) * 0.06);
-          targets.slice(1, 3).forEach((entry) => {
-            if (distance(entry.point, primary.point) < 65) {
-              entry.enemy.slowUntil = performance.now() + 1250;
-              entry.enemy.slowFactor = 0.72;
-            }
-          });
-        }
-        addProjectile(tower, primary.point, def.color, tower.type === "sniper" ? 4 : 2);
+        const targetCount = def.pierce || def.multi || 1;
+        targets.slice(0, targetCount).forEach((entry) => { damageEnemy(entry.enemy, damage); addProjectile(tower, entry.point, def.color, def.pierce ? 5 : 2); });
+      }
+      if (def.slow) {
+        targets.slice(0, 3).forEach((entry) => { entry.enemy.slowUntil = now + 1800; entry.enemy.slowFactor = Math.max(0.38, 0.66 - tower.level * 0.05); });
       }
       tower.cooldown = towerFireRate(tower);
     });
     removeDefeatedEnemies();
   }
 
-  function updateCars(dt) {
-    for (let i = run.cars.length - 1; i >= 0; i -= 1) {
-      const car = run.cars[i];
-      car.progress -= (175 + run.wave * 2) * dt;
-      const target = run.enemies.find((enemy) => Math.abs(enemy.progress - car.progress) < 23);
-      if (target) {
-        damageEnemy(target, car.damage);
-        const point = pointAt(car.progress);
-        run.projectiles.push({ x1: point.x, y1: point.y, x2: point.x, y2: point.y, life: 0.24, maxLife: 0.24, color: "#f2bf62", width: 48, blast: true });
-        run.cars.splice(i, 1);
-      } else if (car.progress <= 0) {
-        run.cars.splice(i, 1);
-      }
-    }
-    removeDefeatedEnemies();
+  function updateMedic(tower, dt) {
+    tower.cooldown -= dt;
+    if (tower.cooldown > 0) return;
+    const target = run.towers.find((item) => item.id !== tower.id && performance.now() < item.stunnedUntil && distance(tower, item) <= towerRange(tower));
+    if (!target) return;
+    target.stunnedUntil = 0;
+    addProjectile(tower, target, TOWERS.medic.color, 5);
+    tower.cooldown = Math.max(0.55, TOWERS.medic.fireRate * (1 - (tower.level - 1) * 0.18));
+    showToast(`${TOWERS[target.type].name} recovered by Field Medic.`);
+    if (target.id === run.selectedTowerId) renderInspector();
   }
 
-  function addProjectile(from, to, color, width) {
-    run.projectiles.push({
-      x1: from.x, y1: from.y, x2: to.x, y2: to.y,
-      life: 0.13, maxLife: 0.13, color, width, blast: false
-    });
+  function canDetect(enemy, detection) {
+    const def = ENEMIES[enemy.type];
+    return (!def.flying || detection.flying) && (!def.hidden || detection.hidden);
   }
+
+  function detectionFor(def, level) {
+    return { flying: Boolean(def.flyingLevel && level >= def.flyingLevel), hidden: Boolean(def.hiddenLevel && level >= def.hiddenLevel) };
+  }
+
+  function detectionText(def, level) {
+    const detection = detectionFor(def, level);
+    const parts = ["Ground"];
+    if (detection.flying) parts.push("Flying");
+    if (detection.hidden) parts.push("Hidden");
+    return parts.join(" + ");
+  }
+
+  function levelPower(level) { return [0, 1, 1.42, 2.05, 3.05, 4.7][level]; }
+  function towerRange(tower) { return TOWERS[tower.type].range * (1 + (tower.level - 1) * 0.075); }
+  function speedBoost(tower) { return 1.18 + (tower.level - 1) * 0.07; }
+  function discountBoost(tower) { return Math.min(0.4, 0.12 + (tower.level - 1) * 0.06); }
+
+  function towerFireRate(tower) {
+    const def = TOWERS[tower.type];
+    let delay = def.fireRate * [0, 1, 0.84, 0.68, 0.52, 0.38][tower.level];
+    const commanders = run.towers.filter((item) => item.type === "commander" && distance(tower, item) <= towerRange(item));
+    if (commanders.length) delay /= Math.max(...commanders.map(speedBoost));
+    return Math.max(0.055, delay);
+  }
+
+  function farmIncome(tower) { return Math.round(TOWERS.farm.income * levelPower(tower.level)); }
+  function addProjectile(from, to, color, width) { run.projectiles.push({ x1: from.x, y1: from.y, x2: to.x, y2: to.y, life: 0.13, maxLife: 0.13, color, width, blast: false }); }
+  function addBlast(point, color, width) { run.projectiles.push({ x1: point.x, y1: point.y, x2: point.x, y2: point.y, life: 0.3, maxLife: 0.3, color, width, blast: true }); }
 
   function updateProjectiles(dt) {
     for (let i = run.projectiles.length - 1; i >= 0; i -= 1) {
@@ -954,16 +798,7 @@
     }
   }
 
-  function damageEnemy(enemy, rawDamage) {
-    const def = ENEMIES[enemy.type];
-    let damage = rawDamage * (1 - (def.armor || 0));
-    if (enemy.shield > 0) {
-      const absorbed = Math.min(enemy.shield, damage);
-      enemy.shield -= absorbed;
-      damage -= absorbed;
-    }
-    enemy.hp -= damage;
-  }
+  function damageEnemy(enemy, rawDamage) { enemy.hp -= rawDamage * (1 - (ENEMIES[enemy.type].armor || 0)); }
 
   function removeDefeatedEnemies() {
     for (let i = run.enemies.length - 1; i >= 0; i -= 1) {
@@ -977,22 +812,21 @@
 
   function finishWave() {
     run.waveActive = false;
-    run.cars.length = 0;
-    const baseReward = Math.round((85 + run.wave * 24) * MODES[run.modeId].waveBonus);
-    const farmReward = run.towers
-      .filter((tower) => tower.type === "farm")
-      .reduce((sum, tower) => sum + farmIncome(tower), 0);
-    const reward = baseReward + farmReward;
+    const mode = MODES[run.modeId];
+    const baseReward = Math.round((90 + run.wave * 22) * mode.hpScale);
+    const farms = run.towers.filter((tower) => tower.type === "farm").reduce((sum, tower) => sum + farmIncome(tower), 0);
+    const reward = baseReward + farms;
     run.cash += reward;
     profile.quests.waves += 1;
     saveProfile();
     updateBattleHud();
-    updateWavePreview();
     renderTray();
     renderInspector();
+    if (run.wave >= mode.waves) { endRun(true); return; }
+    updateWavePreview();
     document.querySelector("[data-field-tip]").textContent = "Wave clear. Upgrade defenses or send the next wave.";
     const banner = document.querySelector("[data-wave-banner]");
-    banner.querySelector("[data-wave-reward]").textContent = `+$${reward}${farmReward ? ` · Farms $${farmReward}` : ""}`;
+    banner.querySelector("[data-wave-reward]").textContent = `+$${reward}${farms ? ` · Farms $${farms}` : ""}`;
     banner.hidden = false;
     window.setTimeout(() => { banner.hidden = true; }, 1800);
   }
@@ -1000,11 +834,23 @@
   function endRun(victory) {
     run.ended = true;
     run.waveActive = false;
+    const mode = MODES[run.modeId];
     const panel = document.querySelector("[data-game-over]");
     panel.hidden = false;
-    panel.querySelector("[data-game-over-title]").textContent = victory ? "Operation secured" : "Base overrun";
-    panel.querySelector("[data-game-over-copy]").textContent =
-      `You reached wave ${run.wave} on ${MAPS[run.mapId].name} with $${run.cash} remaining.`;
+    panel.querySelector("[data-game-over-title]").textContent = victory ? "Boss defeated!" : "Base overrun";
+    if (victory) {
+      profile.gems += mode.gems;
+      profile.coins += mode.coins;
+      profile.victories[run.modeId] = (profile.victories[run.modeId] || 0) + 1;
+      saveProfile();
+      panel.querySelector("[data-game-over-copy]").textContent = `${ENEMIES[mode.boss].name} has fallen. ${MAPS[run.mapId].name} is secure.`;
+      const rewards = panel.querySelector("[data-victory-rewards]");
+      rewards.innerHTML = `<span><b>+${mode.gems} ◆</b><small>GEMS</small></span><span><b>+${mode.coins} ●</b><small>PIXEL COINS</small></span>`;
+      rewards.hidden = false;
+    } else {
+      panel.querySelector("[data-game-over-copy]").textContent = `You reached wave ${run.wave} of ${mode.waves} on ${MAPS[run.mapId].name}. Upgrade your loadout and try again.`;
+      panel.querySelector("[data-victory-rewards]").hidden = true;
+    }
     updateWavePreview();
   }
 
@@ -1012,23 +858,6 @@
     document.querySelector("[data-health]").textContent = run.health;
     document.querySelector("[data-cash]").textContent = Math.floor(run.cash);
     document.querySelector("[data-wave]").textContent = run.wave;
-  }
-
-  function masteryMultiplier(type) {
-    return 1 + Math.max(0, (profile.owned[type] || 1) - 1) * 0.03;
-  }
-
-  function levelPower(level) {
-    return 1 + (level - 1) * 0.32;
-  }
-
-  function towerFireRate(tower) {
-    const def = TOWERS[tower.type];
-    return def.fireRate * Math.max(0.55, 1 - (tower.level - 1) * 0.11);
-  }
-
-  function farmIncome(tower) {
-    return Math.round(TOWERS.farm.income * levelPower(tower.level) * masteryMultiplier("farm"));
   }
 
   function buildPath(points) {
@@ -1048,10 +877,7 @@
     const clamped = Math.max(0, Math.min(run.pathLength, progress));
     const segment = run.path.find((item) => clamped <= item.start + item.length) || run.path[run.path.length - 1];
     const t = segment.length ? (clamped - segment.start) / segment.length : 0;
-    return {
-      x: segment.a.x + (segment.b.x - segment.a.x) * t,
-      y: segment.a.y + (segment.b.y - segment.a.y) * t
-    };
+    return { x: segment.a.x + (segment.b.x - segment.a.x) * t, y: segment.a.y + (segment.b.y - segment.a.y) * t };
   }
 
   function distanceToPath(x, y) {
@@ -1062,24 +888,13 @@
       const wx = x - segment.a.x;
       const wy = y - segment.a.y;
       const t = Math.max(0, Math.min(1, (wx * vx + wy * vy) / (vx * vx + vy * vy)));
-      const px = segment.a.x + vx * t;
-      const py = segment.a.y + vy * t;
-      nearest = Math.min(nearest, Math.hypot(x - px, y - py));
+      nearest = Math.min(nearest, Math.hypot(x - (segment.a.x + vx * t), y - (segment.a.y + vy * t)));
     });
     return nearest;
   }
 
-  function distance(a, b) {
-    return Math.hypot(a.x - b.x, a.y - b.y);
-  }
-
-  function canvasPoint(event) {
-    const rect = canvas.getBoundingClientRect();
-    return {
-      x: (event.clientX - rect.left) * (LOGICAL_WIDTH / rect.width),
-      y: (event.clientY - rect.top) * (LOGICAL_HEIGHT / rect.height)
-    };
-  }
+  function distance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function canvasPoint(event) { const rect = canvas.getBoundingClientRect(); return { x: (event.clientX - rect.left) * WIDTH / rect.width, y: (event.clientY - rect.top) * HEIGHT / rect.height }; }
 
   function frame(now) {
     if (!frame.last) frame.last = now;
@@ -1092,10 +907,9 @@
 
   function drawField() {
     const map = MAPS[run.mapId];
-    ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
     drawTerrain(map);
     drawPath(map);
-    drawCars();
     drawTowers();
     drawEnemies();
     drawProjectiles();
@@ -1104,155 +918,43 @@
 
   function drawTerrain(map) {
     ctx.fillStyle = map.colors[0];
-    ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
-
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
     ctx.strokeStyle = "rgba(255,255,255,0.035)";
     ctx.lineWidth = 1;
-    for (let x = 0; x <= LOGICAL_WIDTH; x += 42) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, LOGICAL_HEIGHT);
-      ctx.stroke();
-    }
-    for (let y = 0; y <= LOGICAL_HEIGHT; y += 42) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(LOGICAL_WIDTH, y);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = map.colors[1];
-    const decorations = run.mapId === "desert"
-      ? [[80, 90, 32], [280, 520, 25], [720, 330, 42], [910, 280, 28]]
-      : run.mapId === "frost"
-        ? [[90, 310, 42], [360, 90, 30], [650, 530, 38], [900, 120, 44]]
-        : [[80, 410, 38], [300, 180, 27], [530, 390, 44], [860, 250, 32]];
-    decorations.forEach(([x, y, size]) => {
-      ctx.beginPath();
-      ctx.arc(x, y, size, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.06)";
-      ctx.beginPath();
-      ctx.arc(x - size * 0.25, y - size * 0.25, size * 0.35, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = map.colors[1];
-    });
+    for (let x = 0; x <= WIDTH; x += 42) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, HEIGHT); ctx.stroke(); }
+    for (let y = 0; y <= HEIGHT; y += 42) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WIDTH, y); ctx.stroke(); }
+    const decorations = [[80, 410, 38], [300, 180, 27], [530, 390, 44], [860, 250, 32]];
+    decorations.forEach(([x, y, size]) => { ctx.fillStyle = map.colors[1]; ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,0.05)"; ctx.beginPath(); ctx.arc(x - size * 0.25, y - size * 0.25, size * 0.35, 0, Math.PI * 2); ctx.fill(); });
   }
 
   function drawPath(map) {
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    MAPS[run.mapId].path.forEach((point, index) => {
-      if (index === 0) ctx.moveTo(point[0], point[1]);
-      else ctx.lineTo(point[0], point[1]);
-    });
-    ctx.strokeStyle = "rgba(0,0,0,0.26)";
-    ctx.lineWidth = 82;
-    ctx.stroke();
-    ctx.strokeStyle = map.colors[2];
-    ctx.lineWidth = 70;
-    ctx.stroke();
-    ctx.setLineDash([16, 18]);
-    ctx.strokeStyle = map.colors[3];
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    const basePoint = pointAt(run.pathLength - 4);
-    ctx.save();
-    ctx.translate(basePoint.x - 30, basePoint.y);
-    ctx.fillStyle = "#102b35";
-    ctx.strokeStyle = "#82e6c2";
-    ctx.lineWidth = 4;
-    ctx.fillRect(-25, -38, 52, 76);
-    ctx.strokeRect(-25, -38, 52, 76);
-    ctx.fillStyle = "#82e6c2";
-    ctx.fillRect(-7, -18, 14, 36);
-    ctx.restore();
+    ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.beginPath();
+    map.path.forEach((point, index) => index ? ctx.lineTo(point[0], point[1]) : ctx.moveTo(point[0], point[1]));
+    ctx.strokeStyle = "rgba(0,0,0,0.26)"; ctx.lineWidth = 82; ctx.stroke();
+    ctx.strokeStyle = map.colors[2]; ctx.lineWidth = 70; ctx.stroke();
+    ctx.setLineDash([16, 18]); ctx.strokeStyle = map.colors[3]; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
+    const base = pointAt(run.pathLength - 4);
+    ctx.save(); ctx.translate(base.x - 30, base.y); ctx.fillStyle = "#102b35"; ctx.strokeStyle = "#82e6c2"; ctx.lineWidth = 4; ctx.fillRect(-25, -38, 52, 76); ctx.strokeRect(-25, -38, 52, 76); ctx.fillStyle = "#82e6c2"; ctx.fillRect(-7, -18, 14, 36); ctx.restore();
   }
 
   function drawTowers() {
     const selected = run.towers.find((tower) => tower.id === run.selectedTowerId);
-    if (selected) {
-      const def = TOWERS[selected.type];
-      const range = def.range * (1 + (selected.level - 1) * 0.08);
-      if (range > 0) {
-        ctx.beginPath();
-        ctx.arc(selected.x, selected.y, range, 0, Math.PI * 2);
-        ctx.fillStyle = hexToRgba(def.color, 0.08);
-        ctx.fill();
-        ctx.strokeStyle = hexToRgba(def.color, 0.55);
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
+    if (selected && towerRange(selected)) {
+      ctx.beginPath(); ctx.arc(selected.x, selected.y, towerRange(selected), 0, Math.PI * 2);
+      ctx.fillStyle = hexToRgba(TOWERS[selected.type].color, 0.08); ctx.fill();
+      ctx.strokeStyle = hexToRgba(TOWERS[selected.type].color, 0.55); ctx.lineWidth = 2; ctx.stroke();
     }
-
+    const now = performance.now();
     run.towers.forEach((tower) => {
       const def = TOWERS[tower.type];
-      ctx.save();
-      ctx.translate(tower.x, tower.y);
-      ctx.fillStyle = "rgba(0,0,0,0.28)";
-      ctx.beginPath();
-      ctx.ellipse(0, 18, 26, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      const hasTurretRotation = !["farm", "military"].includes(tower.type);
-      if (tower.type === "farm") {
-        ctx.fillStyle = "#795a31";
-        ctx.fillRect(-24, -19, 48, 38);
-        ctx.strokeStyle = def.color;
-        ctx.lineWidth = 4;
-        [-13, 0, 13].forEach((x) => {
-          ctx.beginPath();
-          ctx.moveTo(x, -15);
-          ctx.lineTo(x, 15);
-          ctx.stroke();
-        });
-        ctx.fillStyle = "#f6d877";
-        ctx.beginPath();
-        ctx.arc(0, -3, 8, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (tower.type === "military") {
-        ctx.fillStyle = "#173b39";
-        ctx.strokeStyle = def.color;
-        ctx.lineWidth = 3;
-        ctx.fillRect(-26, -22, 52, 44);
-        ctx.strokeRect(-26, -22, 52, 44);
-        ctx.fillStyle = def.color;
-        ctx.fillRect(-13, -7, 26, 14);
-        ctx.fillStyle = "#07191d";
-        ctx.fillRect(-5, -7, 10, 14);
-      } else {
-        ctx.fillStyle = "#17333d";
-        ctx.strokeStyle = def.color;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(0, 0, 22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.rotate(tower.angle);
-        ctx.fillStyle = def.color;
-        const barrelLength = tower.type === "sniper" ? 38 : tower.type === "artillery" ? 29 : 26;
-        const barrelWidth = tower.type === "artillery" ? 12 : 7;
-        ctx.fillRect(0, -barrelWidth / 2, barrelLength, barrelWidth);
-        if (tower.type === "minigunner") {
-          ctx.fillRect(4, -11, 22, 4);
-          ctx.fillRect(4, 7, 22, 4);
-        }
-      }
-
-      if (hasTurretRotation) ctx.rotate(-tower.angle);
-      ctx.fillStyle = "#07141c";
-      ctx.beginPath();
-      ctx.arc(17, -17, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#f4f0df";
-      ctx.font = "700 10px system-ui";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String(tower.level), 17, -17);
-      ctx.restore();
+      ctx.save(); ctx.translate(tower.x, tower.y);
+      ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.beginPath(); ctx.ellipse(0, 18, 26, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#17333d"; ctx.strokeStyle = def.color; ctx.lineWidth = 4;
+      if (def.support || def.income) { ctx.fillRect(-23, -21, 46, 42); ctx.strokeRect(-23, -21, 46, 42); }
+      else { ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.rotate(tower.angle); ctx.fillStyle = def.color; ctx.fillRect(0, -4, def.range > 300 ? 38 : 27, 8); ctx.rotate(-tower.angle); }
+      ctx.fillStyle = def.color; ctx.font = "900 17px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(def.symbol, 0, 0);
+      if (now < tower.stunnedUntil) { ctx.strokeStyle = "#ff5277"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 29, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = "#ff5277"; ctx.font = "900 12px system-ui"; ctx.fillText("STUN", 0, -34); }
+      ctx.fillStyle = "#07141c"; ctx.beginPath(); ctx.arc(18, -18, 9, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#f4f0df"; ctx.font = "700 10px system-ui"; ctx.fillText(String(tower.level), 18, -18); ctx.restore();
     });
   }
 
@@ -1260,83 +962,25 @@
     run.enemies.forEach((enemy) => {
       const def = ENEMIES[enemy.type];
       const point = pointAt(enemy.progress);
-      ctx.save();
-      ctx.translate(point.x, point.y + Math.sin(enemy.wobble) * 2);
-      if (def.ghost) ctx.globalAlpha = 0.68;
-      ctx.fillStyle = "rgba(0,0,0,0.28)";
-      ctx.beginPath();
-      ctx.ellipse(0, def.size * 0.68, def.size * 1.05, def.size * 0.4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = def.color;
-      ctx.strokeStyle = def.boss ? "#f4f0df" : "rgba(244,240,223,0.62)";
-      ctx.lineWidth = def.boss ? 4 : 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, def.size, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      if (def.armor) {
-        ctx.strokeStyle = "#d9e1df";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(0, 0, def.size - 5, -0.8, 0.8);
-        ctx.stroke();
-      }
-      if (enemy.shield > 0) {
-        ctx.strokeStyle = "#79d8ff";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, def.size + 6, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+      ctx.save(); ctx.translate(point.x, point.y + (def.flying ? -13 : Math.sin(enemy.wobble) * 2));
+      if (def.hidden) ctx.globalAlpha = 0.62;
+      ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.beginPath(); ctx.ellipse(0, def.size * 0.75 + (def.flying ? 14 : 0), def.size * 1.05, def.size * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = def.color; ctx.strokeStyle = def.boss ? "#fff2b8" : "rgba(244,240,223,0.7)"; ctx.lineWidth = def.boss ? 4 : 2; ctx.beginPath();
+      if (def.flying) { ctx.moveTo(0, -def.size); ctx.lineTo(def.size, def.size * 0.7); ctx.lineTo(-def.size, def.size * 0.7); ctx.closePath(); } else ctx.arc(0, 0, def.size, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      if (def.fast) { ctx.fillStyle = "#07141c"; ctx.font = "900 13px system-ui"; ctx.textAlign = "center"; ctx.fillText("»", 0, 5); }
+      if (def.boss) { ctx.fillStyle = "#fff2b8"; ctx.font = "900 18px system-ui"; ctx.textAlign = "center"; ctx.fillText("♛", 0, -def.size - 10); }
+      if (def.armor) { ctx.strokeStyle = "#e5eef0"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, def.size - 5, -0.8, 0.8); ctx.stroke(); }
       ctx.globalAlpha = 1;
-      const barWidth = def.boss ? 65 : 38;
-      ctx.fillStyle = "rgba(4,15,18,0.75)";
-      ctx.fillRect(-barWidth / 2, -def.size - 13, barWidth, 5);
-      ctx.fillStyle = enemy.hp / enemy.maxHp > 0.4 ? "#82e6c2" : "#ff7f6e";
-      ctx.fillRect(-barWidth / 2, -def.size - 13, barWidth * Math.max(0, enemy.hp / enemy.maxHp), 5);
-      ctx.restore();
-    });
-  }
-
-  function drawCars() {
-    run.cars.forEach((car) => {
-      const point = pointAt(car.progress);
-      const ahead = pointAt(Math.max(0, car.progress - 5));
-      const angle = Math.atan2(ahead.y - point.y, ahead.x - point.x);
-      ctx.save();
-      ctx.translate(point.x, point.y);
-      ctx.rotate(angle);
-      ctx.fillStyle = car.color;
-      ctx.strokeStyle = "#f4f0df";
-      ctx.lineWidth = 2;
-      ctx.fillRect(-17, -10, 34, 20);
-      ctx.strokeRect(-17, -10, 34, 20);
-      ctx.fillStyle = "#10242a";
-      ctx.fillRect(-8, -7, 12, 14);
-      ctx.restore();
+      const bar = def.boss ? 76 : 40; ctx.fillStyle = "rgba(4,15,18,0.8)"; ctx.fillRect(-bar / 2, -def.size - 8, bar, 5); ctx.fillStyle = enemy.hp / enemy.maxHp > 0.4 ? "#82e6c2" : "#ff7f6e"; ctx.fillRect(-bar / 2, -def.size - 8, bar * Math.max(0, enemy.hp / enemy.maxHp), 5); ctx.restore();
     });
   }
 
   function drawProjectiles() {
     run.projectiles.forEach((shot) => {
       const alpha = Math.max(0, shot.life / shot.maxLife);
-      if (shot.blast) {
-        ctx.beginPath();
-        ctx.arc(shot.x1, shot.y1, shot.width * (1 - alpha * 0.35), 0, Math.PI * 2);
-        ctx.fillStyle = hexToRgba(shot.color, alpha * 0.2);
-        ctx.fill();
-        ctx.strokeStyle = hexToRgba(shot.color, alpha * 0.7);
-        ctx.lineWidth = 4;
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(shot.x1, shot.y1);
-        ctx.lineTo(shot.x2, shot.y2);
-        ctx.strokeStyle = hexToRgba(shot.color, alpha);
-        ctx.lineWidth = shot.width;
-        ctx.stroke();
-      }
+      if (shot.blast) { ctx.beginPath(); ctx.arc(shot.x1, shot.y1, shot.width * (1 - alpha * 0.35), 0, Math.PI * 2); ctx.fillStyle = hexToRgba(shot.color, alpha * 0.18); ctx.fill(); ctx.strokeStyle = hexToRgba(shot.color, alpha * 0.7); ctx.lineWidth = 4; ctx.stroke(); }
+      else { ctx.beginPath(); ctx.moveTo(shot.x1, shot.y1); ctx.lineTo(shot.x2, shot.y2); ctx.strokeStyle = hexToRgba(shot.color, alpha); ctx.lineWidth = shot.width; ctx.stroke(); }
     });
   }
 
@@ -1344,41 +988,20 @@
     if (!run.selectedType || !run.pointer.inside) return;
     const def = TOWERS[run.selectedType];
     const valid = validPlacement(run.pointer.x, run.pointer.y);
-    if (def.range) {
-      ctx.beginPath();
-      ctx.arc(run.pointer.x, run.pointer.y, def.range, 0, Math.PI * 2);
-      ctx.fillStyle = valid ? hexToRgba(def.color, 0.09) : "rgba(255,70,70,0.09)";
-      ctx.fill();
-      ctx.strokeStyle = valid ? hexToRgba(def.color, 0.6) : "rgba(255,90,90,0.8)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 0.78;
-    ctx.fillStyle = valid ? def.color : "#ff665f";
-    ctx.beginPath();
-    ctx.arc(run.pointer.x, run.pointer.y, 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#07141c";
-    ctx.font = "900 16px Georgia";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(def.symbol, run.pointer.x, run.pointer.y);
-    ctx.globalAlpha = 1;
+    if (def.range) { ctx.beginPath(); ctx.arc(run.pointer.x, run.pointer.y, def.range, 0, Math.PI * 2); ctx.fillStyle = valid ? hexToRgba(def.color, 0.09) : "rgba(255,70,70,0.09)"; ctx.fill(); ctx.strokeStyle = valid ? hexToRgba(def.color, 0.6) : "rgba(255,90,90,0.8)"; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.globalAlpha = 0.78; ctx.fillStyle = valid ? def.color : "#ff665f"; ctx.beginPath(); ctx.arc(run.pointer.x, run.pointer.y, 22, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#07141c"; ctx.font = "900 16px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(def.symbol, run.pointer.x, run.pointer.y); ctx.globalAlpha = 1;
   }
 
   function hexToRgba(hex, alpha) {
     const value = hex.replace("#", "");
     const number = parseInt(value, 16);
-    const r = (number >> 16) & 255;
-    const g = (number >> 8) & 255;
-    const b = number & 255;
-    return `rgba(${r},${g},${b},${alpha})`;
+    return `rgba(${number >> 16 & 255},${number >> 8 & 255},${number & 255},${alpha})`;
   }
 
   function showToast(message) {
     toastEl.textContent = message;
     toastEl.classList.add("show");
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toastEl.classList.remove("show"), 2400);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove("show"), 2500);
   }
 }());
