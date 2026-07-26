@@ -352,6 +352,90 @@ a {
   transition: transform 180ms ease, border-color 180ms ease, translate 180ms ease;
 }
 
+.featured-game {
+  border-color: rgba(124, 247, 212, 0.38);
+  box-shadow: 0 22px 54px rgba(17, 210, 163, 0.12);
+}
+
+.tower-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 25%, rgba(255, 255, 255, 0.1) 0 2px, transparent 3px),
+    linear-gradient(145deg, #2b6149, #193e38);
+  background-size: 31px 31px, auto;
+}
+
+.tower-road {
+  position: absolute;
+  left: -15%;
+  top: 44%;
+  width: 135%;
+  height: 48px;
+  border-top: 4px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 4px solid rgba(255, 255, 255, 0.16);
+  background: #5e6670;
+  transform: rotate(-8deg);
+}
+
+.tower-unit,
+.tower-enemy {
+  position: absolute;
+  display: block;
+  border: 3px solid rgba(255, 255, 255, 0.58);
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.3);
+}
+
+.tower-unit {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #7cf7d4;
+}
+
+.tower-unit::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: -15px;
+  width: 7px;
+  height: 23px;
+  border-radius: 4px;
+  background: #d9fff5;
+  transform: rotate(34deg);
+  transform-origin: bottom;
+}
+
+.tower-unit-one {
+  left: 27%;
+  top: 20%;
+}
+
+.tower-unit-two {
+  right: 22%;
+  bottom: 13%;
+  background: #ffcf5a;
+}
+
+.tower-enemy {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ff7aa2;
+}
+
+.tower-enemy-one {
+  left: 47%;
+  top: 45%;
+}
+
+.tower-enemy-two {
+  left: 65%;
+  top: 37%;
+  background: #8fb4ff;
+}
+
 .game-card:hover,
 .game-card:focus-visible {
   transform: translateY(-4px);

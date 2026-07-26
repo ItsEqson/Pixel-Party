@@ -1426,6 +1426,81 @@
   }
 
   function createPreviewState(type, w, h) {
+    if (type === "tower") {
+      let t = 0;
+      return {
+        reset() { t = 0; },
+        update(dt) { t += dt; },
+        draw(ctx) {
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = "#234f3e";
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "rgba(255,255,255,0.05)";
+          ctx.lineWidth = 1;
+          for (let x = 0; x < w; x += 28) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+          }
+          for (let y = 0; y < h; y += 28) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.moveTo(-20, h * 0.72);
+          ctx.lineTo(w * 0.3, h * 0.72);
+          ctx.lineTo(w * 0.3, h * 0.3);
+          ctx.lineTo(w * 0.72, h * 0.3);
+          ctx.lineTo(w * 0.72, h * 0.78);
+          ctx.lineTo(w + 20, h * 0.78);
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.strokeStyle = "#5f6870";
+          ctx.lineWidth = 34;
+          ctx.stroke();
+          ctx.setLineDash([10, 11]);
+          ctx.strokeStyle = "rgba(255,255,255,0.42)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const enemies = [
+            { phase: 0, color: "#ff7aa2" },
+            { phase: 0.22, color: "#ffcf5a" },
+            { phase: 0.44, color: "#b69cff" }
+          ];
+          enemies.forEach((enemy) => {
+            const loop = (t * 0.12 + enemy.phase) % 1;
+            const pathPoints = [
+              [-20, h * 0.72], [w * 0.3, h * 0.72], [w * 0.3, h * 0.3],
+              [w * 0.72, h * 0.3], [w * 0.72, h * 0.78], [w + 20, h * 0.78]
+            ];
+            const segmentFloat = loop * (pathPoints.length - 1);
+            const index = Math.min(pathPoints.length - 2, Math.floor(segmentFloat));
+            const local = segmentFloat - index;
+            const a = pathPoints[index];
+            const b = pathPoints[index + 1];
+            const x = a[0] + (b[0] - a[0]) * local;
+            const y = a[1] + (b[1] - a[1]) * local;
+            ctx.fillStyle = enemy.color;
+            ctx.strokeStyle = "rgba(255,255,255,0.7)";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+
+          [[w * 0.16, h * 0.5, "#7cf7d4"], [w * 0.55, h * 0.56, "#ffcf5a"], [w * 0.86, h * 0.48, "#8fb4ff"]]
+            .forEach(([x, y, color], index) => {
+              ctx.fillStyle = "#102a34";
+              ctx.strokeStyle = color;
+              ctx.lineWidth = 3;
+              ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.save();
+              ctx.translate(x, y);
+              ctx.rotate(-0.45 + Math.sin(t * 2 + index) * 0.15);
+              ctx.fillStyle = color;
+              ctx.fillRect(0, -3, 24 + index * 3, 6);
+              ctx.restore();
+            });
+        }
+      };
+    }
     if (type === "drift") {
       let t = 0;
       return {

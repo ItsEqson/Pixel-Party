@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07141c">
+  <title>Garrison: Roll & Defend - Pixel Party Arcade</title>
+  <meta name="description" content="Summon unique towers, build your defense, and survive escalating waves across multiple maps and modes.">
+  <meta property="og:title" content="Garrison: Roll & Defend">
+  <meta property="og:description" content="Roll a roster. Build your defense. Hold the line.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="garrison-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Garrison: Roll & Defend">
+  <meta name="twitter:description" content="Roll a roster. Build your defense. Hold the line.">
+  <meta name="twitter:image" content="garrison-og.png">
+  <link rel="stylesheet" href="tower-defense.css?v=1">
+</head>
+<body>
+  <div class="td-shell">
+    <header class="command-bar">
+      <a class="arcade-link" href="index.html" aria-label="Back to Pixel Party Arcade">
+        <span aria-hidden="true">←</span>
+        <span>Arcade</span>
+      </a>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <div>
+          <strong>GARRISON</strong>
+          <small>ROLL &amp; DEFEND</small>
+        </div>
+      </div>
+      <div class="wallet" aria-label="Your account resources">
+        <span class="wallet-icon" aria-hidden="true">◆</span>
+        <strong data-gems>0</strong>
+        <small>GEMS</small>
+      </div>
+    </header>
+
+    <nav class="main-nav" aria-label="Game areas">
+      <button class="nav-tab active" type="button" data-panel-target="battle">
+        <span aria-hidden="true">⚔</span> Battle
+      </button>
+      <button class="nav-tab" type="button" data-panel-target="summon">
+        <span aria-hidden="true">✦</span> Summon
+      </button>
+      <button class="nav-tab" type="button" data-panel-target="quests">
+        <span aria-hidden="true">✓</span> Quests
+        <span class="nav-dot" data-quest-dot hidden></span>
+      </button>
+      <button class="nav-tab" type="button" data-panel-target="daily">
+        <span aria-hidden="true">▣</span> Daily
+        <span class="nav-dot" data-daily-dot hidden></span>
+      </button>
+    </nav>
+
+    <main>
+      <section class="app-panel active" data-panel="battle">
+        <div class="battle-setup" data-battle-setup>
+          <div class="setup-heading">
+            <div>
+              <span class="kicker">COMMAND CENTER</span>
+              <h1>Choose your battlefield.</h1>
+              <p>Build beside the road, stop every convoy, and turn wave rewards into stronger defenses.</p>
+            </div>
+            <div class="intel-card">
+              <span>FIELD INTEL</span>
+              <strong>Enemy rosters change with difficulty.</strong>
+              <p>Easy fields quick swarms. Hard deploys armored and cloaked units.</p>
+            </div>
+          </div>
+
+          <div class="setup-grid">
+            <section class="selection-block">
+              <div class="section-title-row">
+                <div>
+                  <span class="step-label">01 / MAP</span>
+                  <h2>Select operation</h2>
+                </div>
+                <span class="selection-count">3 MAPS</span>
+              </div>
+              <div class="map-grid" data-map-grid>
+                <button class="map-card selected" type="button" data-map="meadow">
+                  <span class="map-preview meadow-preview" aria-hidden="true">
+                    <i class="map-road road-a"></i>
+                    <i class="map-node node-a"></i>
+                    <i class="map-node node-b"></i>
+                  </span>
+                  <span class="map-copy">
+                    <strong>Emerald Loop</strong>
+                    <small>Long bends · balanced build space</small>
+                  </span>
+                  <span class="check-mark" aria-hidden="true">✓</span>
+                </button>
+                <button class="map-card" type="button" data-map="desert">
+                  <span class="map-preview desert-preview" aria-hidden="true">
+                    <i class="map-road road-b"></i>
+                    <i class="map-node node-a"></i>
+                    <i class="map-node node-c"></i>
+                  </span>
+                  <span class="map-copy">
+                    <strong>Dustline Pass</strong>
+                    <small>Sharp corners · compact defenses</small>
+                  </span>
+                  <span class="check-mark" aria-hidden="true">✓</span>
+                </button>
+                <button class="map-card" type="button" data-map="frost">
+                  <span class="map-preview frost-preview" aria-hidden="true">
+                    <i class="map-road road-c"></i>
+                    <i class="map-node node-b"></i>
+                    <i class="map-node node-c"></i>
+                  </span>
+                  <span class="map-copy">
+                    <strong>Frostbyte Ridge</strong>
+                    <small>Split lanes · long sightlines</small>
+                  </span>
+                  <span class="check-mark" aria-hidden="true">✓</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="selection-block">
+              <div class="section-title-row">
+                <div>
+                  <span class="step-label">02 / MODE</span>
+                  <h2>Set difficulty</h2>
+                </div>
+              </div>
+              <div class="mode-grid">
+                <button class="mode-card selected" type="button" data-mode="easy">
+                  <span class="mode-icon easy-icon" aria-hidden="true">I</span>
+                  <span>
+                    <strong>Easy Patrol</strong>
+                    <small>$700 starting cash · forgiving pace</small>
+                  </span>
+                  <span class="enemy-chips">
+                    <em>Rushling</em><em>Cluster</em><em>Bloater</em>
+                  </span>
+                </button>
+                <button class="mode-card hard" type="button" data-mode="hard">
+                  <span class="mode-icon hard-icon" aria-hidden="true">II</span>
+                  <span>
+                    <strong>Hard Siege</strong>
+                    <small>$800 starting cash · tougher scaling</small>
+                  </span>
+                  <span class="enemy-chips">
+                    <em>Plated</em><em>Wraith</em><em>Commander</em>
+                  </span>
+                </button>
+              </div>
+              <button class="deploy-button" type="button" data-start-game>
+                <span>DEPLOY TO EMERALD LOOP</span>
+                <small>Easy Patrol · $700 starting cash</small>
+              </button>
+            </section>
+          </div>
+        </div>
+
+        <div class="battle-game" data-battle-game hidden>
+          <div class="battle-hud">
+            <button class="hud-button" type="button" data-leave-game aria-label="Leave battle">←</button>
+            <div class="hud-location">
+              <span data-game-map>EMERALD LOOP</span>
+              <strong data-game-mode>EASY PATROL</strong>
+            </div>
+            <div class="hud-stats">
+              <span><small>BASE</small><strong class="health-stat">♥ <b data-health>20</b></strong></span>
+              <span><small>CASH</small><strong>$<b data-cash>700</b></strong></span>
+              <span><small>WAVE</small><strong><b data-wave>0</b></strong></span>
+            </div>
+            <button class="speed-button" type="button" data-speed aria-label="Change game speed">1×</button>
+          </div>
+
+          <div class="game-columns">
+            <section class="field-shell">
+              <canvas id="battlefield" width="1000" height="620" aria-label="Tower defense battlefield"></canvas>
+              <div class="field-tip" data-field-tip>Choose a tower below, then click open ground to place it.</div>
+              <div class="wave-banner" data-wave-banner hidden>
+                <span>WAVE CLEARED</span>
+                <strong data-wave-reward>+$0</strong>
+              </div>
+              <div class="game-over-panel" data-game-over hidden>
+                <div>
+                  <span class="kicker">OPERATION ENDED</span>
+                  <h2 data-game-over-title>Base overrun</h2>
+                  <p data-game-over-copy>You held the line.</p>
+                  <button class="deploy-button" type="button" data-retry>RETRY OPERATION</button>
+                  <button class="text-button" type="button" data-return-setup>Change map or mode</button>
+                </div>
+              </div>
+            </section>
+
+            <aside class="battle-side">
+              <div class="wave-card">
+                <div>
+                  <span class="step-label">NEXT WAVE</span>
+                  <h2 data-next-wave-title>Wave 1</h2>
+                  <p data-next-wave-copy>5 Rushlings incoming</p>
+                </div>
+                <button class="wave-button" type="button" data-start-wave>START WAVE</button>
+              </div>
+
+              <div class="inspector" data-inspector>
+                <div class="empty-inspector">
+                  <span class="inspector-crosshair" aria-hidden="true">＋</span>
+                  <strong>Select a placed tower</strong>
+                  <p>Inspect its range, stats, upgrade path, or sell value.</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="tower-dock">
+            <div class="dock-heading">
+              <span>TOWER LOADOUT</span>
+              <small>Unlocked units appear here</small>
+            </div>
+            <div class="tower-tray" data-tower-tray></div>
+            <button class="cancel-place" type="button" data-cancel-place hidden>Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="app-panel" data-panel="summon">
+        <div class="summon-layout">
+          <section class="banner-card">
+            <div class="banner-copy">
+              <span class="kicker">STANDARD REQUISITION</span>
+              <h1>Call in a new specialist.</h1>
+              <p>Every requisition unlocks a tower you do not own until your collection is complete. Duplicates then improve tower mastery.</p>
+              <div class="rarity-row">
+                <span><i class="rarity-dot rare"></i> Rare 46%</span>
+                <span><i class="rarity-dot epic"></i> Epic 20%</span>
+                <span><i class="rarity-dot common"></i> Common 34%</span>
+              </div>
+              <button class="summon-button" type="button" data-summon>
+                <span>REQUISITION ×1</span>
+                <strong>◆ 100</strong>
+              </button>
+              <small class="banner-note">New-tower protection active while units remain locked.</small>
+            </div>
+            <div class="crate-scene" aria-hidden="true">
+              <div class="signal-ring ring-one"></div>
+              <div class="signal-ring ring-two"></div>
+              <div class="crate">
+                <span>G</span>
+                <i></i>
+              </div>
+              <div class="crate-light"></div>
+            </div>
+          </section>
+
+          <section class="collection-section">
+            <div class="section-title-row">
+              <div>
+                <span class="step-label">YOUR ROSTER</span>
+                <h2>Tower collection</h2>
+              </div>
+              <span class="selection-count" data-collection-count>0 / 7</span>
+            </div>
+            <div class="collection-grid" data-collection-grid></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="app-panel" data-panel="quests">
+        <div class="utility-heading">
+          <span class="kicker">FIELD DIRECTIVES</span>
+          <h1>Quests</h1>
+          <p>Complete objectives across battles and requisitions. Claim gems to grow your roster.</p>
+        </div>
+        <div class="quest-grid" data-quest-grid></div>
+      </section>
+
+      <section class="app-panel" data-panel="daily">
+        <div class="daily-layout">
+          <section class="daily-hero">
+            <div>
+              <span class="kicker">DAILY SUPPLY DROP</span>
+              <h1>Report in. Get rewarded.</h1>
+              <p>Claim once each day. Consecutive check-ins increase your gem payout.</p>
+              <div class="streak-line">
+                <span>Current streak</span>
+                <strong><b data-streak>0</b> DAYS</strong>
+              </div>
+              <button class="summon-button" type="button" data-claim-daily>
+                <span>CLAIM TODAY</span>
+                <strong data-daily-reward>◆ 125</strong>
+              </button>
+              <small data-daily-status>Supply drop ready.</small>
+            </div>
+            <div class="supply-case" aria-hidden="true">
+              <i></i><span>◆</span><b>DAILY</b>
+            </div>
+          </section>
+          <section class="week-track" data-week-track></section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="reveal-modal" data-reveal-modal hidden>
+    <div class="reveal-backdrop"></div>
+    <section class="reveal-card" role="dialog" aria-modal="true" aria-labelledby="reveal-title">
+      <span class="reveal-rays" aria-hidden="true"></span>
+      <span class="reveal-rarity" data-reveal-rarity>EPIC</span>
+      <div class="reveal-unit" data-reveal-unit aria-hidden="true">S</div>
+      <h2 id="reveal-title" data-reveal-name>Sniper</h2>
+      <p data-reveal-copy>Extreme range. Devastating single-target damage.</p>
+      <button class="deploy-button" type="button" data-close-reveal>ADD TO LOADOUT</button>
+    </section>
+  </div>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+  <script src="tower-defense.js?v=1"></script>
+</body>
+</html>
